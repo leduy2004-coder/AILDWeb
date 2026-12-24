@@ -26,7 +26,7 @@
     "@tabler/icons-react": "^3.41.1",
     "@tanstack/react-query": "^5.100.13",
     "apexcharts": "^5.15.2",
-    "axios": "^1.15.0",
+    "axios": "^1.22.0",
     "classnames": "^2.5.1",
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.20",
