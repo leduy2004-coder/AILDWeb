@@ -62,29 +62,21 @@
       "completedCount": "Completed {{completed}}/12 competency nodes",
       "completedShort": "Completed {{completed}}/12",
       "status": {
-        "COMPLETED": "Completed",
-        "UNLOCKED": "Unlocked",
-        "LOCKED": "Locked",
         "PASSED": "Passed",
+        "REVIEW": "Needs Review",
         "NOT_PASSED": "Not passed",
-        "NO_EVIDENCE": "No evidence yet"
+        "NO_EVIDENCE": "Not enough evidence"
       },
-      "needsReview": "Needs Review",
-      "startNode": "Take Quiz",
-      "prerequisiteTooltip": "Must complete previous level to unlock",
+      "tooltip": {
+        "PASSED": "You answered at least 50% of this cell's questions correctly.",
+        "REVIEW": "You passed this cell, but your latest result was below 60%. A review is suggested.",
+        "NOT_PASSED": "You answered this cell's questions but got less than 50% correct.",
+        "NO_EVIDENCE": "You have not been asked any question in this cell, so it cannot be judged yet."
+      },
       "legend": {
-        "title": "Status Legend:",
-        "completed": "Completed",
-        "unlocked": "Unlocked",
-        "locked": "Locked",
-        "review": "Needs Review",
-        "passed": "Passed (≥ 50% correct)",
-        "notPassed": "Not passed (answered, below 50%)",
-        "noEvidence": "No evidence yet (not asked)"
+        "title": "Status Legend:"
       },
-      "cumulativeNote": "* Note: The skill tree reflects your cumulative progress across all completed assessments, providing a comprehensive view of your development.",
-      "noEvidenceTooltip": "No question of this cell has been asked yet, so it cannot be judged.",
-      "notPassedTooltip": "Latest correct rate: {{percent}}% (50% needed)"
+      "cumulativeNote": "* Note: The skill tree reflects your cumulative progress across all completed assessments, providing a comprehensive view of your development."
     },
     "recommendations": {
       "title": "Recommended for you",

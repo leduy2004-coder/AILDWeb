@@ -14,10 +14,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 import {
-  IconLock,
-  IconLockOpen,
   IconCheck,
   IconAlertTriangle,
+  IconMinus,
+  IconX,
   IconBrain,
   IconShieldCheck,
   IconCpu,
@@ -38,6 +38,18 @@ import {
 } from '../constant/home-progress.constant';
 
 const Chart = dynamic(() => import('react-apexcharts').then((mod) => mod.default), { ssr: false });
+
+type SkillNodeState = 'PASSED' | 'REVIEW' | 'NOT_PASSED' | 'NO_EVIDENCE';
+
+const SKILL_NODE_STATES: SkillNodeState[] = ['PASSED', 'REVIEW', 'NOT_PASSED', 'NO_EVIDENCE'];
+
+// Single source for the look of a state, used by both the nodes and the legend
+const SKILL_NODE_STYLES: Record<SkillNodeState, { main: string; bg: string; Icon: typeof IconCheck }> = {
+  PASSED: { main: '#059669', bg: '#ECFDF5', Icon: IconCheck },
+  REVIEW: { main: '#B45309', bg: '#FFFBEB', Icon: IconAlertTriangle },
+  NOT_PASSED: { main: '#DC2626', bg: '#FEF2F2', Icon: IconX },
+  NO_EVIDENCE: { main: '#64748B', bg: '#F1F5F9', Icon: IconMinus },
+};
 
 interface HomeProgressProps {
   domainProgresses?: IDomainProgress[];
@@ -333,8 +345,9 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                 sx={{
                                   fontSize: '10px',
                                   lineHeight: 1.2,
+                                  maxWidth: 84, // wraps the long label onto two lines
                                   textAlign: 'right',
-                                  color: item.achievedLevel === 0 ? '#B91C1C' : theme.textPrimary,
+                                  color: theme.textPrimary,
                                 }}
                               >
                                 {t(`competencyLevel.${item.achievedLevel}`)}
@@ -456,20 +469,18 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                               n.domainCode === domainCode &&
                               (Number(n.levelId) === lvlIdx + 1 || n.levelCode === levelCode)
                           );
-                          const status = nodeData?.status || (lvlIdx === 0 ? 'UNLOCKED' : 'LOCKED');
-                          const needsReview = nodeData?.needsReview || false;
                           const levelTitle = levelNameMap[levelCode] || levelCode;
-
-                          const isCompleted = status === 'COMPLETED';
-                          const isUnlocked = status === 'UNLOCKED';
-                          const isLocked = status === 'LOCKED';
-                          // Result of the node, apart from whether its level is open: answered and below 50%
-                          // is "not passed", never asked is "no evidence yet" (not the same as failing)
-                          const evidence =
+                          const isCompleted = nodeData?.status === 'COMPLETED';
+                          // Each node shows one state only. Never asked is "no evidence yet", not a failure;
+                          // LOCKED/UNLOCKED is not shown because it does not limit what the student can be asked
+                          const evidence: SkillNodeState =
                             nodeData?.evidenceStatus ||
                             (isCompleted ? 'PASSED' : nodeData?.recentAccuracy != null ? 'NOT_PASSED' : 'NO_EVIDENCE');
-                          const isNotPassed = evidence === 'NOT_PASSED';
-                          const accuracyPercent = Math.round(Number(nodeData?.recentAccuracy ?? 0) * 100);
+                          const state: SkillNodeState = nodeData?.needsReview ? 'REVIEW' : evidence;
+                          const nodeStyle = SKILL_NODE_STYLES[state];
+                          const StateIcon = nodeStyle.Icon;
+                          const accuracyPercent =
+                            nodeData?.recentAccuracy != null ? Math.round(Number(nodeData.recentAccuracy) * 100) : null;
 
                           return (
                             <React.Fragment key={levelCode}>
@@ -494,24 +505,8 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                     },
                                     borderRadius: '12px',
                                     border: '2px solid',
-                                    borderColor: needsReview
-                                      ? '#F59E0B'
-                                      : isNotPassed
-                                        ? '#F87171'
-                                        : isCompleted
-                                        ? '#10B981'
-                                        : isUnlocked
-                                          ? '#3B82F6'
-                                          : '#E2E8F0',
-                                    backgroundColor: needsReview
-                                      ? '#FFFBEB'
-                                      : isNotPassed
-                                        ? '#FEF2F2'
-                                        : isCompleted
-                                        ? '#ECFDF5'
-                                        : isUnlocked
-                                          ? '#EFF6FF'
-                                          : '#FFFFFF',
+                                    borderColor: nodeStyle.main,
+                                    backgroundColor: nodeStyle.bg,
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
@@ -519,17 +514,10 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                     transition: 'transform 0.2s, box-shadow 0.2s',
                                     '&:hover': {
                                       transform: 'scale(1.04)',
-                                      boxShadow: needsReview
-                                        ? '0px 4px 12px rgba(245,158,11,0.25)'
-                                        : isCompleted
-                                          ? '0px 4px 12px rgba(16,185,129,0.25)'
-                                          : isUnlocked
-                                            ? '0px 4px 12px rgba(59,130,246,0.25)'
-                                            : 'none',
+                                      boxShadow: `0px 4px 12px ${nodeStyle.main}40`,
                                     },
                                   }}
                                 >
-                                  {/* Circular Badge Icon */}
                                   <Box
                                     sx={{
                                       width: 36,
@@ -539,108 +527,37 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                       display: 'flex',
                                       alignItems: 'center',
                                       justifyContent: 'center',
-                                      background: needsReview
-                                        ? 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)'
-                                        : isCompleted
-                                          ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                                          : isUnlocked
-                                            ? 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)'
-                                            : '#F1F5F9',
-                                      boxShadow: needsReview
-                                        ? '0px 3px 8px rgba(245,158,11,0.3)'
-                                        : isCompleted
-                                          ? '0px 3px 8px rgba(16,185,129,0.3)'
-                                          : isUnlocked
-                                            ? '0px 3px 8px rgba(59,130,246,0.3)'
-                                            : 'none',
+                                      backgroundColor: nodeStyle.main,
                                     }}
                                   >
-                                    {needsReview ? (
-                                      <IconAlertTriangle size={18} color="#FFFFFF" />
-                                    ) : isCompleted ? (
-                                      <IconCheck size={18} color="#FFFFFF" />
-                                    ) : isUnlocked ? (
-                                      <IconLockOpen size={16} color="#FFFFFF" />
-                                    ) : (
-                                      <IconLock size={16} color="#94A3B8" />
-                                    )}
+                                    <StateIcon size={18} color="#FFFFFF" />
                                   </Box>
 
                                   <Typography
                                     variant="caption"
                                     fontWeight={700}
-                                    sx={{
-                                      color: needsReview
-                                        ? '#B45309'
-                                        : isCompleted
-                                          ? '#065F46'
-                                          : isUnlocked
-                                            ? '#1E40AF'
-                                            : '#64748B',
-                                      '@media (max-width:600px)': { fontSize: '9px' },
-                                    }}
+                                    sx={{ color: nodeStyle.main, '@media (max-width:600px)': { fontSize: '9px' } }}
                                   >
                                     {levelTitle}
                                   </Typography>
 
-                                  {!needsReview && (
-                                    <Tooltip
-                                      arrow
-                                      title={
-                                        evidence === 'NOT_PASSED'
-                                          ? t('home.skillTree.notPassedTooltip', {
-                                              percent: accuracyPercent,
-                                              defaultValue: `Tỷ lệ đúng gần nhất: ${accuracyPercent}% (cần từ 50%)`,
-                                            })
-                                          : evidence === 'NO_EVIDENCE'
-                                            ? t(
-                                                'home.skillTree.noEvidenceTooltip',
-                                                'Chưa có câu hỏi nào của ô này trong các bài đã làm, chưa thể kết luận đạt hay chưa đạt.'
-                                              )
-                                            : ''
-                                      }
-                                    >
-                                      <Chip
-                                        label={
-                                          evidence === 'PASSED'
-                                            ? t('home.skillTree.status.PASSED', 'Đạt')
-                                            : evidence === 'NOT_PASSED'
-                                              ? `${t('home.skillTree.status.NOT_PASSED', 'Chưa đạt')} · ${accuracyPercent}%`
-                                              : t('home.skillTree.status.NO_EVIDENCE', 'Chưa đủ minh chứng')
-                                        }
-                                        size="small"
-                                        sx={{
-                                          height: 'auto',
-                                          minHeight: '18px',
-                                          fontSize: '9px',
-                                          fontWeight: 700,
-                                          '& .MuiChip-label': { whiteSpace: 'normal', textAlign: 'center', py: '2px' },
-                                          backgroundColor:
-                                            evidence === 'PASSED' ? '#10B981' : evidence === 'NOT_PASSED' ? '#EF4444' : '#F1F5F9',
-                                          color: evidence === 'NO_EVIDENCE' ? '#475569' : '#FFFFFF',
-                                          border: evidence === 'NO_EVIDENCE' ? '1px dashed #94A3B8' : 'none',
-                                        }}
-                                      />
-                                    </Tooltip>
-                                  )}
-
-                                  {needsReview && (
-                                    <Tooltip title={t('home.skillTree.needsReview', 'Gợi ý ôn tập')}>
-                                      <Chip
-                                        icon={<IconAlertTriangle size={11} color="#D97706" />}
-                                        label={t('home.skillTree.needsReview', 'Ôn tập')}
-                                        size="small"
-                                        sx={{
-                                          height: '18px',
-                                          fontSize: '9px',
-                                          fontWeight: 700,
-                                          backgroundColor: '#FEF3C7',
-                                          color: '#B45309',
-                                          border: '1px solid #FCD34D',
-                                        }}
-                                      />
-                                    </Tooltip>
-                                  )}
+                                  <Chip
+                                    label={
+                                      state === 'NOT_PASSED' && accuracyPercent != null
+                                        ? `${t('home.skillTree.status.NOT_PASSED')} · ${accuracyPercent}%`
+                                        : t(`home.skillTree.status.${state}`)
+                                    }
+                                    size="small"
+                                    sx={{
+                                      height: 'auto',
+                                      minHeight: '18px',
+                                      fontSize: '9px',
+                                      fontWeight: 700,
+                                      '& .MuiChip-label': { whiteSpace: 'normal', textAlign: 'center', py: '2px' },
+                                      backgroundColor: nodeStyle.main,
+                                      color: '#FFFFFF',
+                                    }}
+                                  />
                                 </Paper>
                               </Box>
 
@@ -650,7 +567,7 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                   sx={{
                                     width: '3px',
                                     height: '18px',
-                                    backgroundColor: isCompleted ? '#10B981' : '#CBD5E1',
+                                    backgroundColor: isCompleted ? SKILL_NODE_STYLES.PASSED.main : '#CBD5E1',
                                     borderRadius: '2px',
                                     my: -0.2,
                                   }}
@@ -686,83 +603,27 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                 {t('home.skillTree.legend.title', 'Chú thích trạng thái:')}
               </Typography>
 
-              <Chip
-                icon={<IconCheck size={13} color="#FFFFFF" />}
-                label={t('home.skillTree.legend.passed', 'Đạt (đúng từ 50%)')}
-                size="small"
-                sx={{
-                  backgroundColor: '#10B981',
-                  color: '#FFFFFF',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                  height: '24px',
-                }}
-              />
-
-              <Chip
-                label={t('home.skillTree.legend.notPassed', 'Chưa đạt (đã làm, dưới 50%)')}
-                size="small"
-                sx={{
-                  backgroundColor: '#EF4444',
-                  color: '#FFFFFF',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                  height: '24px',
-                }}
-              />
-
-              <Chip
-                label={t('home.skillTree.legend.noEvidence', 'Chưa đủ minh chứng (chưa được hỏi)')}
-                size="small"
-                sx={{
-                  backgroundColor: '#F1F5F9',
-                  color: '#475569',
-                  border: '1px dashed #94A3B8',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                  height: '24px',
-                }}
-              />
-
-              <Chip
-                icon={<IconLockOpen size={13} color="#FFFFFF" />}
-                label={t('home.skillTree.legend.unlocked', 'Sẵn sàng')}
-                size="small"
-                sx={{
-                  backgroundColor: '#3B82F6',
-                  color: '#FFFFFF',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                  height: '24px',
-                }}
-              />
-
-              <Chip
-                icon={<IconLock size={13} color="#475569" />}
-                label={t('home.skillTree.legend.locked', 'Đã khóa')}
-                size="small"
-                sx={{
-                  backgroundColor: '#CBD5E1',
-                  color: '#334155',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                  height: '24px',
-                }}
-              />
-
-              <Chip
-                icon={<IconAlertTriangle size={13} color="#D97706" />}
-                label={t('home.skillTree.legend.review', 'Gợi ý ôn tập')}
-                size="small"
-                sx={{
-                  backgroundColor: '#FEF3C7',
-                  color: '#B45309',
-                  border: '1px solid #FCD34D',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                  height: '24px',
-                }}
-              />
+              {SKILL_NODE_STATES.map((state) => {
+                const { main, Icon } = SKILL_NODE_STYLES[state];
+                return (
+                  <Tooltip key={state} title={t(`home.skillTree.tooltip.${state}`)} arrow enterTouchDelay={0}>
+                    <Chip
+                      icon={<Icon size={13} color="#FFFFFF" />}
+                      label={t(`home.skillTree.status.${state}`)}
+                      size="small"
+                      tabIndex={0}
+                      sx={{
+                        backgroundColor: main,
+                        color: '#FFFFFF',
+                        fontWeight: 700,
+                        fontSize: '11px',
+                        height: '24px',
+                        cursor: 'help',
+                      }}
+                    />
+                  </Tooltip>
+                );
+              })}
             </Paper>
             <Alert
               severity="info"
