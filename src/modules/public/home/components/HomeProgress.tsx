@@ -44,11 +44,54 @@ type SkillNodeState = 'PASSED' | 'REVIEW' | 'NOT_PASSED' | 'NO_EVIDENCE';
 const SKILL_NODE_STATES: SkillNodeState[] = ['PASSED', 'REVIEW', 'NOT_PASSED', 'NO_EVIDENCE'];
 
 // Single source for the look of a state, used by both the nodes and the legend
-const SKILL_NODE_STYLES: Record<SkillNodeState, { main: string; bg: string; Icon: typeof IconCheck }> = {
-  PASSED: { main: '#059669', bg: '#ECFDF5', Icon: IconCheck },
-  REVIEW: { main: '#B45309', bg: '#FFFBEB', Icon: IconAlertTriangle },
-  NOT_PASSED: { main: '#DC2626', bg: '#FEF2F2', Icon: IconX },
-  NO_EVIDENCE: { main: '#64748B', bg: '#F1F5F9', Icon: IconMinus },
+const SKILL_NODE_STYLES: Record<
+  SkillNodeState,
+  {
+    border: string;
+    bg: string;
+    title: string;
+    iconBg: string;
+    iconColor: string;
+    chip: { backgroundColor: string; color: string; border: string };
+    Icon: typeof IconCheck;
+  }
+> = {
+  PASSED: {
+    border: '#10B981',
+    bg: '#ECFDF5',
+    title: '#065F46',
+    iconBg: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+    iconColor: '#FFFFFF',
+    chip: { backgroundColor: '#10B981', color: '#FFFFFF', border: '1px solid #10B981' },
+    Icon: IconCheck,
+  },
+  REVIEW: {
+    border: '#F59E0B',
+    bg: '#FFFBEB',
+    title: '#B45309',
+    iconBg: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+    iconColor: '#FFFFFF',
+    chip: { backgroundColor: '#FEF3C7', color: '#B45309', border: '1px solid #FCD34D' },
+    Icon: IconAlertTriangle,
+  },
+  NOT_PASSED: {
+    border: '#F87171',
+    bg: '#FEF2F2',
+    title: '#B91C1C',
+    iconBg: 'linear-gradient(135deg, #F87171 0%, #EF4444 100%)',
+    iconColor: '#FFFFFF',
+    chip: { backgroundColor: '#EF4444', color: '#FFFFFF', border: '1px solid #EF4444' },
+    Icon: IconX,
+  },
+  NO_EVIDENCE: {
+    border: '#E2E8F0',
+    bg: '#FFFFFF',
+    title: '#64748B',
+    iconBg: '#F1F5F9',
+    iconColor: '#94A3B8',
+    chip: { backgroundColor: '#F1F5F9', color: '#475569', border: '1px dashed #94A3B8' },
+    Icon: IconMinus,
+  },
 };
 
 interface HomeProgressProps {
@@ -505,7 +548,7 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                     },
                                     borderRadius: '12px',
                                     border: '2px solid',
-                                    borderColor: nodeStyle.main,
+                                    borderColor: nodeStyle.border,
                                     backgroundColor: nodeStyle.bg,
                                     display: 'flex',
                                     flexDirection: 'column',
@@ -514,7 +557,7 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                     transition: 'transform 0.2s, box-shadow 0.2s',
                                     '&:hover': {
                                       transform: 'scale(1.04)',
-                                      boxShadow: `0px 4px 12px ${nodeStyle.main}40`,
+                                      boxShadow: `0px 4px 12px ${nodeStyle.border}40`,
                                     },
                                   }}
                                 >
@@ -527,16 +570,16 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                       display: 'flex',
                                       alignItems: 'center',
                                       justifyContent: 'center',
-                                      backgroundColor: nodeStyle.main,
+                                      background: nodeStyle.iconBg,
                                     }}
                                   >
-                                    <StateIcon size={18} color="#FFFFFF" />
+                                    <StateIcon size={18} color={nodeStyle.iconColor} />
                                   </Box>
 
                                   <Typography
                                     variant="caption"
                                     fontWeight={700}
-                                    sx={{ color: nodeStyle.main, '@media (max-width:600px)': { fontSize: '9px' } }}
+                                    sx={{ color: nodeStyle.title, '@media (max-width:600px)': { fontSize: '9px' } }}
                                   >
                                     {levelTitle}
                                   </Typography>
@@ -554,8 +597,7 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                       fontSize: '9px',
                                       fontWeight: 700,
                                       '& .MuiChip-label': { whiteSpace: 'normal', textAlign: 'center', py: '2px' },
-                                      backgroundColor: nodeStyle.main,
-                                      color: '#FFFFFF',
+                                      ...nodeStyle.chip,
                                     }}
                                   />
                                 </Paper>
@@ -567,7 +609,7 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                   sx={{
                                     width: '3px',
                                     height: '18px',
-                                    backgroundColor: isCompleted ? SKILL_NODE_STYLES.PASSED.main : '#CBD5E1',
+                                    backgroundColor: isCompleted ? SKILL_NODE_STYLES.PASSED.border : '#CBD5E1',
                                     borderRadius: '2px',
                                     my: -0.2,
                                   }}
@@ -604,17 +646,16 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
               </Typography>
 
               {SKILL_NODE_STATES.map((state) => {
-                const { main, Icon } = SKILL_NODE_STYLES[state];
+                const { chip, Icon } = SKILL_NODE_STYLES[state];
                 return (
                   <Tooltip key={state} title={t(`home.skillTree.tooltip.${state}`)} arrow enterTouchDelay={0}>
                     <Chip
-                      icon={<Icon size={13} color="#FFFFFF" />}
+                      icon={<Icon size={13} color={chip.color} />}
                       label={t(`home.skillTree.status.${state}`)}
                       size="small"
                       tabIndex={0}
                       sx={{
-                        backgroundColor: main,
-                        color: '#FFFFFF',
+                        ...chip,
                         fontWeight: 700,
                         fontSize: '11px',
                         height: '24px',
