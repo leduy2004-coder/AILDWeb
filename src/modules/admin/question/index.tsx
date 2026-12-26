@@ -124,7 +124,7 @@ export default function QuestionBankPage() {
 
   const handleSelectAll = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
-      const newSelected = data?.result?.content?.map((n) => n.id) || [];
+      const newSelected = data?.result?.content?.filter((n) => !n.hasAnswers).map((n) => n.id) || [];
       setSelectedIds(newSelected);
       return;
     }
@@ -161,7 +161,8 @@ export default function QuestionBankPage() {
     trainMLMutation.mutate(undefined, {
       onSuccess: (res) => {
         if (res.result && res.result.status === 'success') {
-          toast.success(t('ai.train.success', { mse: res.result.mse }));
+          // Metrics are measured on the held-out test set, not on the training data
+          toast.success(t('ai.train.success', { mse: res.result.mse, mae: res.result.mae, rmse: res.result.rmse, r2: res.result.r2 }));
         } else {
           toast.error(t('ai.train.errorBackend'));
         }

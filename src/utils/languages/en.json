@@ -64,7 +64,10 @@
       "status": {
         "COMPLETED": "Completed",
         "UNLOCKED": "Unlocked",
-        "LOCKED": "Locked"
+        "LOCKED": "Locked",
+        "PASSED": "Passed",
+        "NOT_PASSED": "Not passed",
+        "NO_EVIDENCE": "No evidence yet"
       },
       "needsReview": "Needs Review",
       "startNode": "Take Quiz",
@@ -74,9 +77,14 @@
         "completed": "Completed",
         "unlocked": "Unlocked",
         "locked": "Locked",
-        "review": "Needs Review"
+        "review": "Needs Review",
+        "passed": "Passed (≥ 50% correct)",
+        "notPassed": "Not passed (answered, below 50%)",
+        "noEvidence": "No evidence yet (not asked)"
       },
-      "cumulativeNote": "* Note: The skill tree reflects your cumulative progress across all completed assessments, providing a comprehensive view of your development."
+      "cumulativeNote": "* Note: The skill tree reflects your cumulative progress across all completed assessments, providing a comprehensive view of your development.",
+      "noEvidenceTooltip": "No question of this cell has been asked yet, so it cannot be judged.",
+      "notPassedTooltip": "Latest correct rate: {{percent}}% (50% needed)"
     },
     "recommendations": {
       "title": "Recommended for you",
@@ -106,10 +114,10 @@
       "evaluatedFallback": "Based on the latest test results, you show strength in the '{{highestDomain}}' domain ({{highestScore}}%). To optimize your AI competency, you should focus on practicing the '{{lowestDomain}}' domain ({{lowestScore}}%)."
     },
     "certificate": {
-      "viewBtn": "View Certificate",
-      "title": "AI Competency Certificate",
+      "viewBtn": "View Assessment Result",
+      "title": "Assessment Result Report",
       "downloadBtn": "Download",
-      "error": "Cannot load certificate at this time. Please try again later."
+      "error": "Cannot load the assessment result report at this time. Please try again later."
     }
   },
   "footer": {
@@ -300,7 +308,8 @@
       "SUBMITTED": "Submitted",
       "REVIEWED": "Reviewed",
       "COMPLETED": "Completed",
-      "INTERVIEWING": "Interviewing"
+      "INTERVIEWING": "Interviewing",
+      "PENDING_REVIEW": "Pending review"
     },
     "action": {
       "deleteSelected": "Delete",
@@ -348,7 +357,12 @@
       "noChatHistory": "No AI interview history.",
       "violations": "Violations",
       "forceSubmitted": "force-submitted",
-      "violationsHint": "Tab switch, leaving the window, exiting fullscreen, reloading or closing the page"
+      "violationsHint": "Tab switch, leaving the window, exiting fullscreen, reloading or closing the page",
+      "settingVersion": "Settings version",
+      "settingVersionHint": "Settings in force when the assessment started. Click to see them.",
+      "regrade": "Re-grade interview",
+      "regradeSuccess": "The interview has been re-graded.",
+      "regradeError": "The AI service still could not grade it, please try again later."
     }
   },
   "admin_overview": {
@@ -368,7 +382,7 @@
       "tabQuestions": "Questions ({{count}})",
       "average": "Average: {{value}}%",
       "belowPass": "Below 50%: {{count}}/{{total}} students",
-      "studentsHint": "Score = % correct in this domain on the latest assessment, lowest first. The test is adaptive (a wrong answer brings an easier question, 2 right in a row move up a level), so the same score can come from Understand questions only or from harder ones: see Answered by level.",
+      "studentsHint": "Score = % correct in this domain on the latest assessment, lowest first. The test is adaptive (a wrong answer brings an easier question, 2 right in a row move up a level), so the same score can come from Understand questions only or from harder ones: compare students by Level reached (highest level with at least 50% correct, counted up from Understand).",
       "domainScore": "Domain score",
       "byLevel": "Answered by level",
       "answeredByLevel": "Answered: U {{understand}} · A {{apply}} · C {{create}}",
@@ -379,7 +393,8 @@
       "level": "Level",
       "attempts": "Attempts",
       "correctRate": "Correct rate",
-      "noQuestions": "No question of this domain has been answered yet."
+      "noQuestions": "No question of this domain has been answered yet.",
+      "reachedLevel": "Level reached"
     },
     "proficiencyDistribution": "Students by Level Reached",
     "proficiencyDistributionHint": "Based on the latest assessment of {{count}} students. A level counts as reached with at least 50% of its questions correct and every lower level reached. Click a level to see its students.",
@@ -397,8 +412,18 @@
       "axisMonth": "Month",
       "axisDay": "Day of {{month}}/{{year}}",
       "monthShort": {
-        "1": "Jan", "2": "Feb", "3": "Mar", "4": "Apr", "5": "May", "6": "Jun",
-        "7": "Jul", "8": "Aug", "9": "Sep", "10": "Oct", "11": "Nov", "12": "Dec"
+        "1": "Jan",
+        "2": "Feb",
+        "3": "Mar",
+        "4": "Apr",
+        "5": "May",
+        "6": "Jun",
+        "7": "Jul",
+        "8": "Aug",
+        "9": "Sep",
+        "10": "Oct",
+        "11": "Nov",
+        "12": "Dec"
       }
     },
     "improvement": {
@@ -428,7 +453,7 @@
       "active": "In progress",
       "timedOut": "Timed out, auto-submitted",
       "withViolations": "With violations",
-      "forcedByViolations": "Forced by 3 violations"
+      "forcedByViolations": "Forced by violation limit"
     },
     "levelDetail": {
       "title": "Students at {{level}} ({{count}})",
@@ -848,6 +873,7 @@
       "action": "ACTION",
       "difficultyIndex": "Difficulty",
       "updatedAt": "Updated At",
+      "deleteLocked": "This question has been answered in assessments and cannot be deleted. Set it to “Discarded”, or delete those assessments first.",
       "difficultyNote": "* Difficulty: based on student performance evaluation"
     },
     "types": {
@@ -883,7 +909,7 @@
       },
       "train": {
         "loading": "Syncing data and training model... Please wait!",
-        "success": "Sync and training successful! Error (MSE): {{mse}}",
+        "success": "Model trained! Test-set error: MAE {{mae}}, RMSE {{rmse}}, R² {{r2}}",
         "errorBackend": "Sync failed or an error occurred.",
         "errorConnection": "Error connecting to the server."
       }
@@ -899,7 +925,6 @@
       "type": "Question Type",
       "optionsTitle": "Answer Options",
       "optionsCorrectHint": "Select the correct answer",
-      "addOption": "Add Option",
       "optionPlaceholder": "Enter option text...",
       "status": "Status",
       "cancel": "Cancel",
@@ -910,10 +935,19 @@
         "domainRequired": "Please select a domain",
         "levelRequired": "Please select a level",
         "typeRequired": "Please select a question type",
-        "optionsRequired": "Please enter at least 2 options",
+        "optionsRequired": "A multiple-choice question must have exactly 4 options",
         "oneCorrectRequired": "Must have at least 1 correct option",
         "difficultyRequired": "Difficulty index is required",
         "difficultyMinMax": "Difficulty index must be between 0 and 1"
+      },
+      "duplicate": {
+        "title": "Possible duplicate question",
+        "content": "This question is similar to existing ones in the same domain and level:",
+        "lexical": "Wording match: {{score}}%",
+        "semantic": "Meaning match: {{score}}%",
+        "back": "Back to edit",
+        "saveAnyway": "Save anyway",
+        "checkFailed": "Could not check for duplicates; saving the question anyway."
       },
       "confirmClose": {
         "title": "Discard changes",
@@ -921,6 +955,9 @@
         "confirm": "Yes",
         "cancel": "No"
       },
+      "lockedHint": "This question has been answered in assessments, so only its status can be changed. If it is no longer suitable, discard it and create a new one.",
+      "errorInUse": "This question has been answered in assessments, so it cannot be edited or deleted. Delete those assessments first.",
+      "errorBackToDraft": "A published or discarded question cannot go back to draft.",
       "successAdd": "Question added successfully",
       "successEdit": "Question updated successfully",
       "error": "An error occurred while saving the question"
@@ -1001,21 +1038,23 @@
       "back": "Back",
       "start": "I understand, start the test",
       "continue": "Continue the test"
-    }
+    },
+    "pendingReviewToast": "Your submission is saved. The interview is waiting to be re-graded.",
+    "pendingReviewTitle": "Your submission was received!",
+    "pendingReviewHeading": "The interview is waiting to be re-graded",
+    "pendingReviewDesc": "The AI service failed while grading your interview. All your answers are saved; an administrator will re-grade it and your final score will be updated later."
   },
   "admin_configs": {
     "pageTitle": "System Configuration | AILD",
     "pageDescription": "Manage AILD system configuration and parameters",
     "title": "Configuration Management",
-    "subtitle": "Manage system Domains and Levels",
+    "subtitle": "View and edit the wording of the 4 Domains and 3 Levels of the framework",
     "tabs": {
       "domains": "Domains",
       "levels": "Levels"
     },
     "domains": {
-      "add": "Add Domain",
-      "delete": "Delete",
-      "confirmDelete": "Are you sure you want to delete this domain?",
+      "edit": "Edit",
       "code": "Code",
       "name": "Domain Name",
       "description": "Description",
@@ -1023,28 +1062,24 @@
       "actions": "Actions"
     },
     "levels": {
-      "add": "Add Level",
-      "delete": "Delete",
-      "confirmDelete": "Are you sure you want to delete this level?",
+      "edit": "Edit",
       "code": "Code",
       "name": "Level Name",
       "displayOrder": "Order",
       "actions": "Actions"
     },
     "modal": {
-      "addDomain": "Add New Domain",
-      "addLevel": "Add New Level",
+      "editDomain": "Edit Domain",
+      "editLevel": "Edit Level",
       "cancel": "Cancel",
       "save": "Save"
     },
     "validation": {
-      "codeRequired": "Code is required",
       "nameRequired": "Name is required",
-      "orderRequired": "Display order is required"
+      "nameTooLong": "Name must be at most {{max}} characters"
     },
     "toast": {
-      "addSuccess": "Added successfully!",
-      "deleteSuccess": "Deleted successfully!",
+      "updateSuccess": "Updated successfully!",
       "error": "An error occurred, please try again."
     },
     "table": {
@@ -1086,7 +1121,13 @@
       },
       "question_count": {
         "label": "Total Questions",
+        "hint": "At least 24 questions, so each domain gets 6 or more and can reach the Create level.",
         "description": "Number of multiple-choice questions in the assessment."
+      },
+      "max_violations": {
+        "label": "Maximum violations",
+        "hint": "The assessment is submitted automatically at this count. Applies to assessments started after saving.",
+        "description": "Tab switches, focus losses or fullscreen exits allowed before the assessment is submitted automatically."
       },
       "duration_minutes": {
         "label": "Duration (Minutes)",
@@ -1119,14 +1160,45 @@
       },
       "question_count": {
         "invalid": "Question count must be a number.",
-        "min": "Question count must be at least 5.",
+        "min": "Question count must be at least 24 (each domain needs at least 6 questions to reach the Create level).",
         "max": "Question count cannot exceed 50."
+      },
+      "max_violations": {
+        "invalid": "Maximum violations must be a whole number.",
+        "min": "Maximum violations must be at least 1.",
+        "max": "Maximum violations cannot exceed 10."
       },
       "duration_minutes": {
         "invalid": "Duration must be a number.",
         "min": "Duration must be at least 5 minutes.",
         "max": "Duration cannot exceed 180 minutes."
       }
+    },
+    "versions": {
+      "title": "Settings version history",
+      "description": "Each save that changes something creates a new version. An assessment keeps the version it started with until it ends, even if settings change meanwhile.",
+      "current": "Current",
+      "version": "Version",
+      "createdDate": "Saved at",
+      "createdBy": "Saved by",
+      "changes": "Changes",
+      "initial": "Initial settings",
+      "system": "System",
+      "empty": "No versions yet.",
+      "errorFetch": "Failed to load version history.",
+      "viewHistory": "View history",
+      "historyTitle": "Settings version history",
+      "detailTitle": "Settings of version v{{version}}",
+      "savedInfo": "Saved at {{date}} by {{by}}",
+      "setting": "Setting",
+      "value": "Value",
+      "changed": "Changed",
+      "close": "Close",
+      "yes": "Yes",
+      "no": "No",
+      "minutes": "{{count}} min",
+      "notFound": "Could not load this settings version.",
+      "changedHint": "Highlighted rows changed from the previous version."
     }
   },
   "profile": {
@@ -1255,5 +1327,13 @@
     "errors": {
       "wrongCurrent": "Current password is incorrect."
     }
+  },
+  "competencyLevel": {
+    "title": "Level reached",
+    "0": "Below Understand",
+    "1": "Level: Understand",
+    "2": "Level: Apply",
+    "3": "Level: Create",
+    "hint": "Highest level with at least 50% correct, counted up from Understand. The same correct rate can come from easy or hard questions, so the level reached is what compares competency."
   }
 }

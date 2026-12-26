@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { SETTING_KEYS } from '../constants/settings.constant';
+import {
+  MAX_MAX_VIOLATIONS,
+  MAX_QUESTION_COUNT,
+  MIN_MAX_VIOLATIONS,
+  MIN_QUESTION_COUNT,
+  SETTING_KEYS,
+} from '../constants/settings.constant';
 
 export const getSettingsSchema = (t: (key: string) => string) => {
   return z.object({
@@ -25,13 +31,19 @@ export const getSettingsSchema = (t: (key: string) => string) => {
       
     [SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]: z.coerce
       .number({ message: t('admin_settings.validation.question_count.invalid') })
-      .min(5, { message: t('admin_settings.validation.question_count.min') })
-      .max(50, { message: t('admin_settings.validation.question_count.max') }),
+      .min(MIN_QUESTION_COUNT, { message: t('admin_settings.validation.question_count.min') })
+      .max(MAX_QUESTION_COUNT, { message: t('admin_settings.validation.question_count.max') }),
       
     [SETTING_KEYS.ASSESSMENT_DURATION_MINUTES]: z.coerce
       .number({ message: t('admin_settings.validation.duration_minutes.invalid') })
       .min(5, { message: t('admin_settings.validation.duration_minutes.min') })
       .max(180, { message: t('admin_settings.validation.duration_minutes.max') }),
+
+    [SETTING_KEYS.ASSESSMENT_MAX_VIOLATIONS]: z.coerce
+      .number({ message: t('admin_settings.validation.max_violations.invalid') })
+      .int({ message: t('admin_settings.validation.max_violations.invalid') })
+      .min(MIN_MAX_VIOLATIONS, { message: t('admin_settings.validation.max_violations.min') })
+      .max(MAX_MAX_VIOLATIONS, { message: t('admin_settings.validation.max_violations.max') }),
 
     [SETTING_KEYS.ASSESSMENT_REQUIRE_FULLSCREEN]: z.boolean(),
   }).refine(

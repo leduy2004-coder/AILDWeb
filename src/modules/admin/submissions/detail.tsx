@@ -1,11 +1,13 @@
 import React from 'react';
-import { Box, Typography, Button, Paper, Grid, Divider, CircularProgress } from '@mui/material';
+import { Box, Typography, Button, Paper, Grid, Divider, CircularProgress, Link } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { useAssessmentDetail } from '@/apis/assessment/hook/index';
+import { useAssessmentDetail, useRegradeAssessment } from '@/apis/assessment/hook/index';
+import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
 import SubmissionDetailAnswers from './components/SubmissionDetailAnswers';
+import SettingVersionDialog from '@/modules/admin/settings/components/SettingVersionDialog';
 import { Tabs, Tab, Avatar } from '@mui/material';
 import { IconUser, IconRobot } from '@tabler/icons-react';
 
@@ -17,8 +19,18 @@ export default function SubmissionDetailModule({ id }: SubmissionDetailModulePro
   const { t } = useTranslation('translation', { keyPrefix: 'admin_submission' });
   const router = useRouter();
   const [tabValue, setTabValue] = React.useState(0);
+  // Settings version whose dialog is open (null: closed)
+  const [settingVersionOpen, setSettingVersionOpen] = React.useState<number | null>(null);
 
   const { data: detailData, isLoading } = useAssessmentDetail(id);
+  const regradeMutation = useRegradeAssessment();
+
+  const handleRegrade = () => {
+    regradeMutation.mutate(id, {
+      onSuccess: () => toast.success(t('detail.regradeSuccess', 'Đã chấm lại phần phỏng vấn.')),
+      onError: () => toast.error(t('detail.regradeError', 'Dịch vụ AI vẫn chưa chấm được, vui lòng thử lại sau.')),
+    });
+  };
   const detail = detailData?.result;
 
   if (isLoading) {
@@ -81,7 +93,21 @@ export default function SubmissionDetailModule({ id }: SubmissionDetailModulePro
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography variant="body2" color="text.secondary">{t('detail.status', 'Trạng thái')}</Typography>
-            <Typography variant="body1" fontWeight={500}>{t(`status.${info.status}`, info.status)}</Typography>
+            <Typography variant="body1" fontWeight={500} color={info.status === 'PENDING_REVIEW' ? 'error.main' : undefined}>
+              {t(`status.${info.status}`, info.status)}
+            </Typography>
+            {info.status === 'PENDING_REVIEW' && (
+              <Button
+                size="small"
+                variant="contained"
+                onClick={handleRegrade}
+                disabled={regradeMutation.isPending}
+                startIcon={regradeMutation.isPending ? <CircularProgress size={14} color="inherit" /> : undefined}
+                sx={{ mt: 0.5 }}
+              >
+                {t('detail.regrade', 'Chấm lại phỏng vấn')}
+              </Button>
+            )}
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography variant="body2" color="text.secondary">{t('detail.finalScore', 'Điểm tổng kết')}</Typography>
@@ -102,6 +128,26 @@ export default function SubmissionDetailModule({ id }: SubmissionDetailModulePro
             <Typography variant="caption" color="text.secondary">
               {t('detail.violationsHint', 'Chuyển tab, rời cửa sổ, thoát toàn màn hình, tải lại hoặc đóng trang')}
             </Typography>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Typography variant="body2" color="text.secondary" component="span">
+              {t('detail.settingVersion', 'Phiên bản cấu hình')}:{' '}
+            </Typography>
+            {info.settingVersion != null ? (
+              <Link
+                component="button"
+                type="button"
+                variant="body1"
+                fontWeight={600}
+                sx={{ verticalAlign: 'baseline' }}
+                title={t('detail.settingVersionHint', 'Cấu hình áp dụng khi bài thi bắt đầu. Bấm để xem chi tiết.')}
+                onClick={() => setSettingVersionOpen(info.settingVersion)}
+              >
+                v{info.settingVersion}
+              </Link>
+            ) : (
+              <Typography variant="body1" fontWeight={500} component="span">-</Typography>
+            )}
           </Grid>
         </Grid>
       </Paper>
@@ -197,6 +243,8 @@ export default function SubmissionDetailModule({ id }: SubmissionDetailModulePro
           )}
         </Paper>
       )}
+
+      <SettingVersionDialog version={settingVersionOpen} onClose={() => setSettingVersionOpen(null)} />
     </Box>
   );
 }

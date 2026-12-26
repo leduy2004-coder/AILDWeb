@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ILevelRequest } from '@/types/admin/config.type';
 import { ConfigApi, CONFIG_QUERY_KEYS } from '../config.api';
 
-export function useDeleteLevel() {
+export function useUpdateLevel() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ConfigApi.deleteLevel,
+    mutationFn: ({ id, data }: { id: number; data: ILevelRequest }) => ConfigApi.updateLevel(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CONFIG_QUERY_KEYS.levels });
     },

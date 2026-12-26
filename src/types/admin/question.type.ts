@@ -14,6 +14,8 @@ export interface IQuestion {
   type: 'MULTIPLE_CHOICE';
   content: string;
   status: 'DRAFT' | 'PUBLISHED' | 'REJECTED';
+  /** Answered in at least one assessment: only the status can change, and it cannot be deleted. */
+  hasAnswers?: boolean;
   options?: IQuestionOption[];
   difficultyIndex?: number;
   updatedAt?: string;
@@ -28,6 +30,19 @@ export interface IQuestionRequest {
   status: string;
   options?: IQuestionOption[];
   sourceChunkIds?: number[];
+}
+
+export interface ISimilarQuestion {
+  id: number;
+  content: string;
+  jaccard: number;
+  /** null when embeddings were unavailable */
+  cosine: number | null;
+}
+
+export interface IDuplicateCheck {
+  duplicate: boolean;
+  similarQuestions: ISimilarQuestion[];
 }
 
 export interface IQuestionFilter {

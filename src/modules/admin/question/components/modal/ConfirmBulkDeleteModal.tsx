@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
+import { getQuestionErrorKey } from '@/modules/admin/question/constant/question.constant';
 import { useBulkDeleteQuestion } from '@/apis/question/hook/useBulkDeleteQuestion';
 
 interface Props {
@@ -33,8 +34,8 @@ export default function ConfirmBulkDeleteModal({ open, onClose, selectedIds, onS
         onSuccess?.();
         onClose();
       },
-      onError: () => {
-        toast.error(t('confirmDelete.error'));
+      onError: (error) => {
+        toast.error(t(getQuestionErrorKey(error, 'confirmDelete.error')));
       },
     });
   };

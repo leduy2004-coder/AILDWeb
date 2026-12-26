@@ -52,8 +52,15 @@ export async function deleteAssessments(ids: number[]): Promise<IApiResponse<voi
   return payload;
 }
 
+/** Re-grades the interview of a PENDING_REVIEW assessment; returns the updated detail. */
+export async function regradeAssessment(id: number): Promise<IApiResponse<IAdminAssessmentDetailDto>> {
+  const { payload } = await http.post<IApiResponse<IAdminAssessmentDetailDto>>(`${BASE_URL}/${id}/regrade`, {});
+  return payload;
+}
+
 export const AdminAssessmentApi = {
   getAssessments,
   getAssessmentDetail,
   deleteAssessments,
+  regradeAssessment,
 };

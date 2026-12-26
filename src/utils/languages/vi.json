@@ -64,7 +64,10 @@
       "status": {
         "COMPLETED": "Đã đạt",
         "UNLOCKED": "Sẵn sàng",
-        "LOCKED": "Khóa"
+        "LOCKED": "Khóa",
+        "PASSED": "Đạt",
+        "NOT_PASSED": "Chưa đạt",
+        "NO_EVIDENCE": "Chưa đủ minh chứng"
       },
       "needsReview": "Gợi ý ôn tập",
       "startNode": "Làm bài ngay",
@@ -74,9 +77,14 @@
         "completed": "Đã đạt",
         "unlocked": "Sẵn sàng",
         "locked": "Đã khóa",
-        "review": "Gợi ý ôn tập"
+        "review": "Gợi ý ôn tập",
+        "passed": "Đạt (đúng từ 50%)",
+        "notPassed": "Chưa đạt (đã làm, dưới 50%)",
+        "noEvidence": "Chưa đủ minh chứng (chưa được hỏi)"
       },
-      "cumulativeNote": "* Lưu ý: Cây kỹ năng thể hiện sự tiến bộ tích lũy qua nhiều bài đánh giá, giúp theo dõi sự phát triển toàn diện của bạn."
+      "cumulativeNote": "* Lưu ý: Cây kỹ năng thể hiện sự tiến bộ tích lũy qua nhiều bài đánh giá, giúp theo dõi sự phát triển toàn diện của bạn.",
+      "noEvidenceTooltip": "Chưa có câu hỏi nào của ô này trong các bài đã làm, chưa thể kết luận đạt hay chưa đạt.",
+      "notPassedTooltip": "Tỷ lệ đúng gần nhất: {{percent}}% (cần từ 50%)"
     },
     "recommendations": {
       "title": "Đề xuất cho bạn",
@@ -106,10 +114,10 @@
       "evaluatedFallback": "Dựa trên kết quả bài làm mới nhất, bạn thể hiện thế mạnh ở miền '{{highestDomain}}' ({{highestScore}}% điểm). Để tối ưu hóa năng lực AI, bạn cần chú trọng luyện tập thêm miền '{{lowestDomain}}' ({{lowestScore}}% điểm)."
     },
     "certificate": {
-      "viewBtn": "Xem Chứng Chỉ",
-      "title": "Chứng Chỉ Năng Lực AI",
+      "viewBtn": "Xem Phiếu Kết Quả Đánh Giá",
+      "title": "Phiếu Kết Quả Đánh Giá",
       "downloadBtn": "Tải xuống",
-      "error": "Không thể tải chứng chỉ lúc này. Vui lòng thử lại sau."
+      "error": "Không thể tải phiếu kết quả đánh giá lúc này. Vui lòng thử lại sau."
     }
   },
   "footer": {
@@ -300,7 +308,8 @@
       "SUBMITTED": "Đã nộp",
       "REVIEWED": "Đã chấm điểm",
       "COMPLETED": "Hoàn thành",
-      "INTERVIEWING": "Đang phỏng vấn"
+      "INTERVIEWING": "Đang phỏng vấn",
+      "PENDING_REVIEW": "Chờ chấm lại"
     },
     "action": {
       "deleteSelected": "Xóa",
@@ -348,7 +357,12 @@
       "noChatHistory": "Không có lịch sử phỏng vấn AI.",
       "violations": "Số lần vi phạm",
       "forceSubmitted": "bị buộc nộp bài",
-      "violationsHint": "Chuyển tab, rời cửa sổ, thoát toàn màn hình, tải lại hoặc đóng trang"
+      "violationsHint": "Chuyển tab, rời cửa sổ, thoát toàn màn hình, tải lại hoặc đóng trang",
+      "settingVersion": "Phiên bản cấu hình",
+      "settingVersionHint": "Cấu hình áp dụng khi bài thi bắt đầu. Bấm để xem chi tiết.",
+      "regrade": "Chấm lại phỏng vấn",
+      "regradeSuccess": "Đã chấm lại phần phỏng vấn.",
+      "regradeError": "Dịch vụ AI vẫn chưa chấm được, vui lòng thử lại sau."
     }
   },
   "admin_overview": {
@@ -368,7 +382,7 @@
       "tabQuestions": "Câu hỏi ({{count}})",
       "average": "Điểm TB: {{value}}%",
       "belowPass": "Dưới 50%: {{count}}/{{total}} học viên",
-      "studentsHint": "Điểm = % câu đúng của lĩnh vực trong bài làm gần nhất, thấp nhất lên đầu. Bài kiểm tra thích ứng (sai thì câu dễ hơn, đúng 2 câu liền thì lên mức), nên cùng một điểm có thể đến từ toàn câu Thông hiểu hoặc từ câu mức cao hơn: xem cột Câu đã làm theo mức.",
+      "studentsHint": "Điểm = % câu đúng của lĩnh vực trong bài làm gần nhất, thấp nhất lên đầu. Bài kiểm tra thích ứng (sai thì câu dễ hơn, đúng 2 câu liền thì lên mức), nên cùng một điểm có thể đến từ toàn câu Thông hiểu hoặc từ câu mức cao hơn: so sánh học viên theo cột Mức đạt (mức cao nhất đạt từ 50% số câu, tính lần lượt từ Thông hiểu).",
       "domainScore": "Điểm lĩnh vực",
       "byLevel": "Câu đã làm theo mức",
       "answeredByLevel": "Câu đã làm: TH {{understand}} · VD {{apply}} · ST {{create}}",
@@ -379,7 +393,8 @@
       "level": "Mức",
       "attempts": "Lượt làm",
       "correctRate": "Tỉ lệ đúng",
-      "noQuestions": "Chưa có câu hỏi nào của lĩnh vực này được làm."
+      "noQuestions": "Chưa có câu hỏi nào của lĩnh vực này được làm.",
+      "reachedLevel": "Mức đạt"
     },
     "proficiencyDistribution": "Phân bố học viên theo mức đạt được",
     "proficiencyDistributionHint": "Theo bài làm gần nhất của {{count}} học viên. Một mức được tính là đạt khi đúng từ 50% câu của mức đó trở lên và đã đạt các mức thấp hơn. Bấm vào một mức để xem danh sách học viên.",
@@ -397,8 +412,18 @@
       "axisMonth": "Tháng",
       "axisDay": "Ngày trong tháng {{month}}/{{year}}",
       "monthShort": {
-        "1": "T1", "2": "T2", "3": "T3", "4": "T4", "5": "T5", "6": "T6",
-        "7": "T7", "8": "T8", "9": "T9", "10": "T10", "11": "T11", "12": "T12"
+        "1": "T1",
+        "2": "T2",
+        "3": "T3",
+        "4": "T4",
+        "5": "T5",
+        "6": "T6",
+        "7": "T7",
+        "8": "T8",
+        "9": "T9",
+        "10": "T10",
+        "11": "T11",
+        "12": "T12"
       }
     },
     "improvement": {
@@ -428,7 +453,7 @@
       "active": "Đang làm",
       "timedOut": "Hết giờ, tự nộp",
       "withViolations": "Có vi phạm",
-      "forcedByViolations": "Nộp do đủ 3 vi phạm"
+      "forcedByViolations": "Nộp do chạm giới hạn vi phạm"
     },
     "levelDetail": {
       "title": "Học viên ở mức {{level}} ({{count}})",
@@ -443,7 +468,7 @@
       "allTimeStats": "Toàn bộ {{count}} bài hoàn thành:",
       "tabSubmissions": "Bài làm cần xem lại ({{count}})",
       "tabQuestions": "Câu hỏi bất thường ({{count}})",
-      "submissionsHint": "Bài hoàn thành trong {{days}} ngày gần nhất có vi phạm chống gian lận, hết giờ bị nộp tự động, hoặc điểm trắc nghiệm và phỏng vấn lệch nhau từ 4 điểm trở lên (có thể do tra cứu khi làm trắc nghiệm, hoặc AI chấm phỏng vấn chưa đúng). Lý do nặng nhất lên đầu.",
+      "submissionsHint": "Bài hoàn thành trong {{days}} ngày gần nhất có dấu hiệu vi phạm, hết giờ bị nộp tự động, hoặc điểm trắc nghiệm và phỏng vấn lệch nhau từ 4 điểm trở lên (có thể do tra cứu khi làm trắc nghiệm, hoặc AI chấm phỏng vấn chưa đúng). Lý do nặng nhất lên đầu.",
       "questionsHint": "Câu hỏi có từ {{min}} lượt làm trở lên với tỉ lệ đúng ≤ 20% (đề khó hiểu hoặc đáp án gây nhầm, sai) hoặc ≥ 95% (quá dễ, không phân loại được học viên).",
       "reason": "Lý do",
       "submittedAt": "Nộp lúc",
@@ -848,6 +873,7 @@
       "action": "Thao tác",
       "difficultyIndex": "Độ khó",
       "updatedAt": "Ngày cập nhật",
+      "deleteLocked": "Câu hỏi đã có bài làm nên không thể xóa. Hãy chuyển sang trạng thái “Loại bỏ”, hoặc xóa các bài làm liên quan trước.",
       "difficultyNote": "* Độ khó: dựa vào đánh giá bài làm sinh viên"
     },
     "types": {
@@ -883,7 +909,7 @@
       },
       "train": {
         "loading": "Đang đồng bộ dữ liệu và huấn luyện mô hình... Vui lòng đợi!",
-        "success": "Đồng bộ và huấn luyện mô hình thành công! Sai số (MSE): {{mse}}",
+        "success": "Huấn luyện mô hình thành công! Sai số trên tập test: MAE {{mae}}, RMSE {{rmse}}, R² {{r2}}",
         "errorBackend": "Đồng bộ thất bại hoặc có lỗi xảy ra.",
         "errorConnection": "Lỗi khi kết nối đến server."
       }
@@ -899,7 +925,6 @@
       "type": "Loại câu hỏi",
       "optionsTitle": "Tùy chọn câu trả lời",
       "optionsCorrectHint": "Chọn câu trả lời đúng",
-      "addOption": "Thêm tùy chọn",
       "optionPlaceholder": "Nhập văn bản tùy chọn...",
       "status": "Trạng thái",
       "cancel": "Hủy bỏ",
@@ -910,10 +935,19 @@
         "domainRequired": "Vui lòng chọn lĩnh vực",
         "levelRequired": "Vui lòng chọn mức độ",
         "typeRequired": "Vui lòng chọn loại câu hỏi",
-        "optionsRequired": "Vui lòng nhập ít nhất 2 tùy chọn",
+        "optionsRequired": "Câu hỏi trắc nghiệm phải có đúng 4 tùy chọn",
         "oneCorrectRequired": "Phải có ít nhất 1 câu trả lời đúng",
         "difficultyRequired": "Độ khó không được để trống",
         "difficultyMinMax": "Độ khó phải từ 0 đến 1"
+      },
+      "duplicate": {
+        "title": "Câu hỏi có thể bị trùng",
+        "content": "Câu hỏi này khá giống với câu đã có trong cùng lĩnh vực và mức độ:",
+        "lexical": "Giống từ ngữ: {{score}}%",
+        "semantic": "Giống ý nghĩa: {{score}}%",
+        "back": "Quay lại sửa",
+        "saveAnyway": "Vẫn lưu",
+        "checkFailed": "Không kiểm tra được trùng lặp, câu hỏi vẫn được lưu."
       },
       "confirmClose": {
         "title": "Hủy thao tác",
@@ -921,6 +955,9 @@
         "confirm": "Có",
         "cancel": "Không"
       },
+      "lockedHint": "Câu hỏi này đã có bài làm nên chỉ đổi được trạng thái. Nếu câu hỏi không còn phù hợp, hãy chọn “Loại bỏ” và tạo câu hỏi mới.",
+      "errorInUse": "Câu hỏi đã có bài làm nên không thể sửa nội dung hoặc xóa. Muốn thay đổi, hãy xóa các bài làm liên quan trước.",
+      "errorBackToDraft": "Câu hỏi đã chốt hoặc loại bỏ không thể chuyển về nháp.",
       "successAdd": "Thêm câu hỏi thành công",
       "successEdit": "Cập nhật câu hỏi thành công",
       "error": "Có lỗi xảy ra khi lưu câu hỏi"
@@ -1001,21 +1038,23 @@
       "back": "Quay lại",
       "start": "Tôi đã hiểu, bắt đầu làm bài",
       "continue": "Tiếp tục làm bài"
-    }
+    },
+    "pendingReviewToast": "Bài làm đã được lưu. Phần phỏng vấn đang chờ chấm lại.",
+    "pendingReviewTitle": "Bạn đã nộp bài thành công!",
+    "pendingReviewHeading": "Phần phỏng vấn đang chờ chấm lại",
+    "pendingReviewDesc": "Dịch vụ AI gặp sự cố khi chấm phần phỏng vấn. Các câu trả lời của bạn đã được lưu đầy đủ; quản trị viên sẽ chấm lại và điểm tổng kết sẽ được cập nhật sau."
   },
   "admin_configs": {
     "pageTitle": "Cấu hình hệ thống | AILD",
     "pageDescription": "Quản lý cấu hình và thông số hệ thống AILD",
     "title": "Quản lý Cấu hình",
-    "subtitle": "Quản lý Lĩnh vực và Cấp độ của hệ thống",
+    "subtitle": "Xem và chỉnh sửa tên, mô tả của 4 Lĩnh vực và 3 Cấp độ trong khung năng lực",
     "tabs": {
       "domains": "Lĩnh vực",
       "levels": "Cấp độ"
     },
     "domains": {
-      "add": "Thêm Lĩnh vực",
-      "delete": "Xóa",
-      "confirmDelete": "Bạn có chắc chắn muốn xóa lĩnh vực này không?",
+      "edit": "Chỉnh sửa",
       "code": "Mã",
       "name": "Tên lĩnh vực",
       "description": "Mô tả",
@@ -1023,28 +1062,24 @@
       "actions": "Thao tác"
     },
     "levels": {
-      "add": "Thêm Cấp độ",
-      "delete": "Xóa",
-      "confirmDelete": "Bạn có chắc chắn muốn xóa cấp độ này không?",
+      "edit": "Chỉnh sửa",
       "code": "Mã",
       "name": "Tên cấp độ",
       "displayOrder": "Thứ tự",
       "actions": "Thao tác"
     },
     "modal": {
-      "addDomain": "Thêm Lĩnh vực mới",
-      "addLevel": "Thêm Cấp độ mới",
+      "editDomain": "Chỉnh sửa Lĩnh vực",
+      "editLevel": "Chỉnh sửa Cấp độ",
       "cancel": "Hủy",
       "save": "Lưu"
     },
     "validation": {
-      "codeRequired": "Vui lòng nhập mã",
       "nameRequired": "Vui lòng nhập tên",
-      "orderRequired": "Vui lòng nhập thứ tự hiển thị"
+      "nameTooLong": "Tên không được vượt quá {{max}} ký tự"
     },
     "toast": {
-      "addSuccess": "Thêm thành công!",
-      "deleteSuccess": "Xóa thành công!",
+      "updateSuccess": "Cập nhật thành công!",
       "error": "Có lỗi xảy ra, vui lòng thử lại."
     },
     "table": {
@@ -1086,7 +1121,13 @@
       },
       "question_count": {
         "label": "Tổng số câu hỏi",
+        "hint": "Tối thiểu 24 câu để mỗi miền có ít nhất 6 câu, đủ đánh giá đến mức Sáng tạo.",
         "description": "Số câu hỏi trắc nghiệm của bài thi đánh giá năng lực."
+      },
+      "max_violations": {
+        "label": "Số lần vi phạm tối đa",
+        "hint": "Đạt số lần này thì bài thi bị nộp tự động. Chỉ áp dụng cho bài thi bắt đầu sau khi lưu.",
+        "description": "Số lần chuyển tab, mất tiêu điểm hoặc thoát toàn màn hình được phép trước khi bài thi bị nộp tự động."
       },
       "duration_minutes": {
         "label": "Thời gian làm bài (Phút)",
@@ -1119,14 +1160,45 @@
       },
       "question_count": {
         "invalid": "Số câu hỏi phải là một số.",
-        "min": "Số câu hỏi tối thiểu là 5.",
+        "min": "Số câu hỏi tối thiểu là 24 (mỗi miền cần ít nhất 6 câu để đánh giá đến mức Sáng tạo).",
         "max": "Số câu hỏi tối đa là 50."
+      },
+      "max_violations": {
+        "invalid": "Số lần vi phạm phải là số nguyên.",
+        "min": "Số lần vi phạm tối thiểu là 1.",
+        "max": "Số lần vi phạm tối đa là 10."
       },
       "duration_minutes": {
         "invalid": "Thời gian làm bài phải là một số.",
         "min": "Thời gian tối thiểu là 5 phút.",
         "max": "Thời gian tối đa là 180 phút."
       }
+    },
+    "versions": {
+      "title": "Lịch sử phiên bản cấu hình",
+      "description": "Mỗi lần lưu có thay đổi sẽ tạo một phiên bản mới. Bài thi giữ phiên bản lúc bắt đầu cho đến khi kết thúc, kể cả khi cấu hình đổi giữa chừng.",
+      "current": "Hiện tại",
+      "version": "Phiên bản",
+      "createdDate": "Thời điểm",
+      "createdBy": "Người lưu",
+      "changes": "Thay đổi",
+      "initial": "Cấu hình ban đầu",
+      "system": "Hệ thống",
+      "empty": "Chưa có phiên bản nào.",
+      "errorFetch": "Lỗi khi tải lịch sử phiên bản.",
+      "viewHistory": "Xem lịch sử",
+      "historyTitle": "Lịch sử phiên bản cấu hình",
+      "detailTitle": "Cấu hình phiên bản v{{version}}",
+      "savedInfo": "Lưu lúc {{date}} bởi {{by}}",
+      "setting": "Cài đặt",
+      "value": "Giá trị",
+      "changed": "Đã đổi",
+      "close": "Đóng",
+      "yes": "Có",
+      "no": "Không",
+      "minutes": "{{count}} phút",
+      "notFound": "Không tải được phiên bản cấu hình này.",
+      "changedHint": "Dòng được đánh dấu là cài đặt đã đổi so với phiên bản trước."
     }
   },
   "profile": {
@@ -1255,5 +1327,13 @@
     "errors": {
       "wrongCurrent": "Mật khẩu hiện tại không đúng."
     }
+  },
+  "competencyLevel": {
+    "title": "Mức đạt",
+    "0": "Chưa đạt mức Thông hiểu",
+    "1": "Mức Thông hiểu",
+    "2": "Mức Vận dụng",
+    "3": "Mức Sáng tạo",
+    "hint": "Mức cao nhất đạt từ 50% số câu, tính lần lượt từ Thông hiểu. Cùng một tỷ lệ đúng có thể đến từ câu dễ hoặc câu khó, nên mức đạt mới là căn cứ so sánh năng lực."
   }
 }

@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+/** Every multiple-choice question has exactly this many options (same rule as the backend). */
+export const OPTION_COUNT = 4;
+
+export const emptyOptions = () =>
+  Array.from({ length: OPTION_COUNT }, (_, i) => ({ content: '', isCorrect: false, displayOrder: i + 1 }));
+
 export const getQuestionSchema = (t: (key: string, options?: any) => string) => {
   return z.object({
     content: z.string().optional(),
@@ -29,7 +35,7 @@ export const getQuestionSchema = (t: (key: string, options?: any) => string) => 
       if (data.difficultyIndex === null || data.difficultyIndex === undefined) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: t('form.validation.difficultyRequired'), path: ['difficultyIndex'] });
       }
-      if (!data.options || data.options.length < 2) {
+      if (!data.options || data.options.length !== OPTION_COUNT) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: t('form.validation.optionsRequired'), path: ['options'] });
       } else {
         data.options.forEach((opt, idx) => {

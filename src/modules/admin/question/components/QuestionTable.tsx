@@ -13,6 +13,7 @@ import {
   TablePagination,
   Box,
   Checkbox,
+  Tooltip,
 } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +49,9 @@ export default function QuestionTable({
   const { t: tDomain } = useTranslation('translation', { keyPrefix: 'admin_overview.domain.name' });
   const { t: tLevel } = useTranslation('translation', { keyPrefix: 'admin_overview.level.name' });
 
+  // Questions answered in an assessment cannot be deleted, so they cannot be selected either
+  const deletableCount = data.filter((q) => !q.hasAnswers).length;
+
   const getStatusColor = (status: string) => QUESTION_STATUS_COLOR[status] || 'default';
   const getDomainColor = (domainId: number) => QUESTION_DOMAIN_COLOR[domainId] || 'default';
 
@@ -60,8 +64,9 @@ export default function QuestionTable({
               <TableCell padding="checkbox">
                 <Checkbox
                   color="primary"
-                  indeterminate={selectedIds.length > 0 && selectedIds.length < data.length}
-                  checked={data.length > 0 && selectedIds.length === data.length}
+                  indeterminate={selectedIds.length > 0 && selectedIds.length < deletableCount}
+                  checked={deletableCount > 0 && selectedIds.length === deletableCount}
+                  disabled={deletableCount === 0}
                   onChange={onSelectAll}
                 />
               </TableCell>
@@ -93,6 +98,7 @@ export default function QuestionTable({
                       <Checkbox
                         color="primary"
                         checked={isSelected}
+                        disabled={row.hasAnswers}
                         onChange={(event) => onSelectOne(event, row.id)}
                       />
                     </TableCell>
@@ -142,9 +148,13 @@ export default function QuestionTable({
                       <IconButton size="small" color="primary" onClick={() => onEdit(row.id)}>
                         <Icon icon="solar:pen-bold-duotone" />
                       </IconButton>
-                      <IconButton size="small" color="error" onClick={() => onDelete(row.id)}>
-                        <Icon icon="solar:trash-bin-trash-bold-duotone" />
-                      </IconButton>
+                      <Tooltip title={row.hasAnswers ? t('table.deleteLocked') : ''}>
+                        <span>
+                          <IconButton size="small" color="error" disabled={row.hasAnswers} onClick={() => onDelete(row.id)}>
+                            <Icon icon="solar:trash-bin-trash-bold-duotone" />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
                     </Box>
                   </TableCell>
                 </TableRow>

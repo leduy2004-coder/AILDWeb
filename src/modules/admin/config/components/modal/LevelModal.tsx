@@ -11,16 +11,18 @@ import {
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { ILevel } from '@/types/admin/config.type';
 import { LevelFormValues, getLevelSchema } from '../../schema/config.schema';
 
 interface LevelModalProps {
-  open: boolean;
+  /** The level being edited; null closes the dialog. */
+  level: ILevel | null;
   onClose: () => void;
   onSubmit: (data: LevelFormValues) => void;
   isLoading?: boolean;
 }
 
-const LevelModal: React.FC<LevelModalProps> = ({ open, onClose, onSubmit, isLoading }) => {
+const LevelModal: React.FC<LevelModalProps> = ({ level, onClose, onSubmit, isLoading }) => {
   const { t } = useTranslation('translation', { keyPrefix: 'admin_configs' });
 
   const {
@@ -31,37 +33,23 @@ const LevelModal: React.FC<LevelModalProps> = ({ open, onClose, onSubmit, isLoad
   } = useForm<LevelFormValues>({
     resolver: zodResolver(getLevelSchema(t)) as any,
     defaultValues: {
-      code: '',
       name: '',
-      displayOrder: 1,
     },
   });
 
   React.useEffect(() => {
-    if (open) {
-      reset();
+    if (level) {
+      reset({ name: level.name });
     }
-  }, [open, reset]);
+  }, [level, reset]);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{t('modal.addLevel')}</DialogTitle>
+    <Dialog open={!!level} onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>{t('modal.editLevel')}</DialogTitle>
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent dividers>
           <Stack spacing={3}>
-            <Controller
-              name="code"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label={t('levels.code')}
-                  fullWidth
-                  error={!!errors.code}
-                  helperText={errors.code?.message}
-                />
-              )}
-            />
+            <TextField label={t('levels.code')} value={level?.code ?? ''} fullWidth disabled />
             <Controller
               name="name"
               control={control}
@@ -72,20 +60,6 @@ const LevelModal: React.FC<LevelModalProps> = ({ open, onClose, onSubmit, isLoad
                   fullWidth
                   error={!!errors.name}
                   helperText={errors.name?.message}
-                />
-              )}
-            />
-            <Controller
-              name="displayOrder"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type="number"
-                  label={t('levels.displayOrder')}
-                  fullWidth
-                  error={!!errors.displayOrder}
-                  helperText={errors.displayOrder?.message}
                 />
               )}
             />

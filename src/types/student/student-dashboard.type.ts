@@ -3,8 +3,10 @@ export interface IDomainProgress {
   domainCode: string; // HCM, ETHICS, TECH, DESIGN
   domainName: string;
   score: number; // 0..100
-  achievedLevelCode: string | null; // UNDERSTAND, APPLY, CREATE or null
+  achievedLevelCode: string | null; // level code, NONE if level 1 not reached, null if not assessed
   achievedLevelName: string | null;
+  /** Level reached on the latest assessment: 0 (level 1 not reached) to 3; null if not assessed */
+  achievedLevel?: number | null;
   progressPercentage: number;
 }
 
@@ -19,6 +21,8 @@ export interface ISkillNode {
   status: 'LOCKED' | 'UNLOCKED' | 'COMPLETED' | string;
   recentAccuracy: number | null;
   needsReview: boolean;
+  /** PASSED, NOT_PASSED (answered, below 50%) or NO_EVIDENCE (never asked) */
+  evidenceStatus?: 'PASSED' | 'NOT_PASSED' | 'NO_EVIDENCE';
   completedAt: string | null;
 }
 

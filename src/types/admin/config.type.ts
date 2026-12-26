@@ -7,10 +7,8 @@ export interface IDomain {
 }
 
 export interface IDomainRequest {
-  code: string;
   name: string;
   description?: string | null;
-  displayOrder: number;
 }
 
 export interface ILevel {
@@ -21,7 +19,5 @@ export interface ILevel {
 }
 
 export interface ILevelRequest {
-  code: string;
   name: string;
-  displayOrder: number;
 }
