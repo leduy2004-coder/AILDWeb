@@ -62,29 +62,21 @@
       "completedCount": "Đã đạt {{completed}}/12 node năng lực",
       "completedShort": "Đã đạt {{completed}}/12",
       "status": {
-        "COMPLETED": "Đã đạt",
-        "UNLOCKED": "Sẵn sàng",
-        "LOCKED": "Khóa",
         "PASSED": "Đạt",
+        "REVIEW": "Gợi ý ôn tập",
         "NOT_PASSED": "Chưa đạt",
         "NO_EVIDENCE": "Chưa đủ minh chứng"
       },
-      "needsReview": "Gợi ý ôn tập",
-      "startNode": "Làm bài ngay",
-      "prerequisiteTooltip": "Cần hoàn thành mức trước để mở khóa",
-      "legend": {
-        "title": "Chú thích trạng thái:",
-        "completed": "Đã đạt",
-        "unlocked": "Sẵn sàng",
-        "locked": "Đã khóa",
-        "review": "Gợi ý ôn tập",
-        "passed": "Đạt (đúng từ 50%)",
-        "notPassed": "Chưa đạt (đã làm, dưới 50%)",
-        "noEvidence": "Chưa đủ minh chứng (chưa được hỏi)"
+      "tooltip": {
+        "PASSED": "Bạn đã trả lời đúng từ 50% số câu của ô này.",
+        "REVIEW": "Bạn đã đạt ô này, nhưng lần gần nhất đúng dưới 60%. Nên ôn lại.",
+        "NOT_PASSED": "Bạn đã làm câu hỏi của ô này nhưng đúng dưới 50%.",
+        "NO_EVIDENCE": "Bạn chưa được hỏi câu nào của ô này nên chưa thể kết luận."
       },
-      "cumulativeNote": "* Lưu ý: Cây kỹ năng thể hiện sự tiến bộ tích lũy qua nhiều bài đánh giá, giúp theo dõi sự phát triển toàn diện của bạn.",
-      "noEvidenceTooltip": "Chưa có câu hỏi nào của ô này trong các bài đã làm, chưa thể kết luận đạt hay chưa đạt.",
-      "notPassedTooltip": "Tỷ lệ đúng gần nhất: {{percent}}% (cần từ 50%)"
+      "legend": {
+        "title": "Chú thích trạng thái:"
+      },
+      "cumulativeNote": "* Lưu ý: Cây kỹ năng thể hiện sự tiến bộ tích lũy qua nhiều bài đánh giá, giúp theo dõi sự phát triển toàn diện của bạn."
     },
     "recommendations": {
       "title": "Đề xuất cho bạn",

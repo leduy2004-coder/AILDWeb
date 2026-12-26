@@ -328,8 +328,8 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({ summaryData }) =
                               fontWeight: 700,
                               fontSize: { xs: '10px', sm: '11px' },
                               height: { xs: '20px', sm: '22px' },
-                              color: ds.achievedLevel === 0 ? '#B91C1C' : info.color,
-                              borderColor: ds.achievedLevel === 0 ? '#FCA5A5' : info.color,
+                              color: info.color,
+                              borderColor: info.color,
                               backgroundColor: '#FFFFFF',
                             }}
                           />
