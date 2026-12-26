@@ -11,8 +11,9 @@ import { PageContainer } from '@/modules/shared/components/container/PageContain
 import { useSystemSettings } from '@/apis/system-setting/hook/useSystemSettings';
 import { SystemSettingApi } from '@/apis/system-setting/system-setting.api';
 import SettingsForm from './components/SettingsForm';
+import SettingVersionHistoryDialog from './components/SettingVersionHistoryDialog';
 import { SettingsFormValues } from './schema/settings.schema';
-import { SETTING_KEYS } from './constants/settings.constant';
+import { DEFAULT_MAX_VIOLATIONS, MIN_QUESTION_COUNT, SETTING_KEYS } from './constants/settings.constant';
 
 export default function AdminSettingsModule() {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ export default function AdminSettingsModule() {
   const queryClient = useQueryClient();
 
   const [isSaving, setIsSaving] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const initialValues = useMemo<SettingsFormValues>(() => {
     if (!settingsData?.result) {
@@ -28,8 +30,9 @@ export default function AdminSettingsModule() {
         [SETTING_KEYS.CHAT_SYSTEM_PROMPT]: 'Bạn là giám khảo...',
         [SETTING_KEYS.MCQ_WEIGHT]: 0.6,
         [SETTING_KEYS.INTERVIEW_WEIGHT]: 0.4,
-        [SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]: 15,
+        [SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]: MIN_QUESTION_COUNT,
         [SETTING_KEYS.ASSESSMENT_DURATION_MINUTES]: 15,
+        [SETTING_KEYS.ASSESSMENT_MAX_VIOLATIONS]: DEFAULT_MAX_VIOLATIONS,
         [SETTING_KEYS.ASSESSMENT_REQUIRE_FULLSCREEN]: false,
       };
     }
@@ -44,8 +47,9 @@ export default function AdminSettingsModule() {
       [SETTING_KEYS.CHAT_SYSTEM_PROMPT]: data[SETTING_KEYS.CHAT_SYSTEM_PROMPT] || 'Bạn là giám khảo...',
       [SETTING_KEYS.MCQ_WEIGHT]: Number(data[SETTING_KEYS.MCQ_WEIGHT]) || 0.6,
       [SETTING_KEYS.INTERVIEW_WEIGHT]: Number(data[SETTING_KEYS.INTERVIEW_WEIGHT]) || 0.4,
-      [SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]: Number(data[SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]) || 15,
+      [SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]: Number(data[SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]) || MIN_QUESTION_COUNT,
       [SETTING_KEYS.ASSESSMENT_DURATION_MINUTES]: Number(data[SETTING_KEYS.ASSESSMENT_DURATION_MINUTES]) || 15,
+      [SETTING_KEYS.ASSESSMENT_MAX_VIOLATIONS]: Number(data[SETTING_KEYS.ASSESSMENT_MAX_VIOLATIONS]) || DEFAULT_MAX_VIOLATIONS,
       [SETTING_KEYS.ASSESSMENT_REQUIRE_FULLSCREEN]: data[SETTING_KEYS.ASSESSMENT_REQUIRE_FULLSCREEN] === 'true',
     };
   }, [settingsData]);
@@ -53,10 +57,9 @@ export default function AdminSettingsModule() {
   const handleSave = async (values: SettingsFormValues) => {
     setIsSaving(true);
     try {
-      const promises = Object.entries(values).map(([key, value]) => {
-        return SystemSettingApi.updateSystemSetting(key, { settingValue: String(value) });
-      });
-      await Promise.all(promises);
+      // One request for the whole form, so one save makes at most one new settings version
+      const settings = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)]));
+      await SystemSettingApi.updateSystemSettings(settings);
       queryClient.invalidateQueries({ queryKey: ['system-settings'] });
       toast.success(t('admin_settings.success', 'Đã lưu cài đặt hệ thống thành công!'));
     } catch (err) {
@@ -88,7 +91,9 @@ export default function AdminSettingsModule() {
         initialValues={initialValues}
         isSaving={isSaving}
         onSave={handleSave}
+        onShowHistory={() => setHistoryOpen(true)}
       />
+      <SettingVersionHistoryDialog open={historyOpen} onClose={() => setHistoryOpen(false)} />
     </PageContainer>
   );
 }

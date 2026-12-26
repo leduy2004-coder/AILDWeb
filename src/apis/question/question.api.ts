@@ -1,7 +1,7 @@
 import http from '@/lib/http';
 import { IApiResponse, IPageResponse } from '@/types/shared';
 import { API_PREFIX } from '@/apis/constants/api.constant';
-import { IQuestion, IQuestionFilter, IQuestionRequest, IAIGenerateQuestionRequest } from '@/types/admin/question.type';
+import { IQuestion, IQuestionFilter, IQuestionRequest, IAIGenerateQuestionRequest, IDuplicateCheck } from '@/types/admin/question.type';
 
 export const QUESTION_QUERY_KEYS = {
   all: ['questions'] as const,
@@ -68,6 +68,11 @@ export async function predictDifficulty(data: IQuestionRequest): Promise<IApiRes
   return payload;
 }
 
+export async function checkDuplicate(data: IQuestionRequest): Promise<IApiResponse<IDuplicateCheck>> {
+  const { payload } = await http.post<IApiResponse<IDuplicateCheck>>(`${API_PREFIX.AILD_ADMIN}/questions/check-duplicate`, data);
+  return payload;
+}
+
 export const QuestionApi = {
   getQuestions,
   getQuestion,
@@ -77,6 +82,7 @@ export const QuestionApi = {
   generateQuestionAI,
   syncDifficulty,
   predictDifficulty,
+  checkDuplicate,
   triggerMLTrain,
 };
 

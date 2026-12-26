@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, Button, Paper, Grid, Chip, LinearProgress, CircularProgress, Divider } from '@mui/material';
+import { Box, Typography, Button, Paper, Grid, Chip, Tooltip, LinearProgress, CircularProgress, Divider } from '@mui/material';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -66,6 +66,9 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({ summaryData }) =
   const router = useRouter();
 
   const domainScores = summaryData?.domainScores || [];
+  // The AI could not grade the interview: no final score yet, an admin re-grades it
+  const isPending = summaryData?.status === 'PENDING_REVIEW';
+  const hasScore = (v?: number | null): v is number => v !== undefined && v !== null;
 
   return (
     <Box
@@ -141,7 +144,9 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({ summaryData }) =
             letterSpacing: '-0.5px',
           }}
         >
-          {t('assessment.finishTitle', 'Chúc mừng bạn đã hoàn thành bài đánh giá!')}
+          {isPending
+            ? t('assessment.pendingReviewTitle', 'Bạn đã nộp bài thành công!')
+            : t('assessment.finishTitle', 'Chúc mừng bạn đã hoàn thành bài đánh giá!')}
         </Typography>
 
         <Typography
@@ -155,7 +160,30 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({ summaryData }) =
           )}
         </Typography>
 
-        {(summaryData?.mcqScore !== undefined || summaryData?.interviewScore !== undefined || summaryData?.finalScore !== undefined) && (
+        {isPending && (
+          <Box
+            width="100%"
+            mb={4}
+            sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: '14px', border: '1px solid #FDE68A', backgroundColor: '#FFFBEB', textAlign: 'left' }}
+          >
+            <Typography fontWeight={700} color="#B45309" mb={0.5} sx={{ fontSize: { xs: '14px', sm: '15px' } }}>
+              {t('assessment.pendingReviewHeading', 'Phần phỏng vấn đang chờ chấm lại')}
+            </Typography>
+            <Typography color="#92400E" sx={{ fontSize: { xs: '13px', sm: '14px' }, lineHeight: 1.6 }}>
+              {t(
+                'assessment.pendingReviewDesc',
+                'Dịch vụ AI gặp sự cố khi chấm phần phỏng vấn. Các câu trả lời của bạn đã được lưu đầy đủ; quản trị viên sẽ chấm lại và điểm tổng kết sẽ được cập nhật sau.'
+              )}
+            </Typography>
+            {hasScore(summaryData?.mcqScore) && (
+              <Typography fontWeight={700} color="#1E293B" mt={1.5} sx={{ fontSize: { xs: '13px', sm: '14px' } }}>
+                {t('assessment.mcqScoreTitle', 'TRẮC NGHIỆM')}: {Math.round(summaryData!.mcqScore! * 100) / 100} / 10
+              </Typography>
+            )}
+          </Box>
+        )}
+
+        {!isPending && (hasScore(summaryData?.mcqScore) || hasScore(summaryData?.interviewScore) || hasScore(summaryData?.finalScore)) && (
           <Box display="flex" flexDirection="column" alignItems="center" gap={3} mb={5} width="100%">
             
             {/* Final Score Circular Indicator */}
@@ -288,6 +316,25 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({ summaryData }) =
                       >
                         {info.label}
                       </Typography>
+
+                      {ds.achievedLevel != null && (
+                        <Tooltip title={t('competencyLevel.hint')} arrow>
+                          <Chip
+                            label={t(`competencyLevel.${ds.achievedLevel}`)}
+                            size="small"
+                            variant="outlined"
+                            sx={{
+                              mb: 1,
+                              fontWeight: 700,
+                              fontSize: { xs: '10px', sm: '11px' },
+                              height: { xs: '20px', sm: '22px' },
+                              color: ds.achievedLevel === 0 ? '#B91C1C' : info.color,
+                              borderColor: ds.achievedLevel === 0 ? '#FCA5A5' : info.color,
+                              backgroundColor: '#FFFFFF',
+                            }}
+                          />
+                        </Tooltip>
+                      )}
 
                       <LinearProgress
                         variant="determinate"

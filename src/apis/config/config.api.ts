@@ -14,13 +14,8 @@ export async function getDomains(): Promise<IApiResponse<IDomain[]>> {
   return payload;
 }
 
-export async function createDomain(data: IDomainRequest): Promise<IApiResponse<IDomain>> {
-  const { payload } = await http.post<IApiResponse<IDomain>>(`${API_PREFIX.AILD_ADMIN}/configs/domains`, data);
-  return payload;
-}
-
-export async function deleteDomain(id: number): Promise<IApiResponse<void>> {
-  const { payload } = await http.delete<IApiResponse<void>>(`${API_PREFIX.AILD_ADMIN}/configs/domains/${id}`);
+export async function updateDomain(id: number, data: IDomainRequest): Promise<IApiResponse<IDomain>> {
+  const { payload } = await http.put<IApiResponse<IDomain>>(`${API_PREFIX.AILD_ADMIN}/configs/domains/${id}`, data);
   return payload;
 }
 
@@ -30,21 +25,14 @@ export async function getLevels(): Promise<IApiResponse<ILevel[]>> {
   return payload;
 }
 
-export async function createLevel(data: ILevelRequest): Promise<IApiResponse<ILevel>> {
-  const { payload } = await http.post<IApiResponse<ILevel>>(`${API_PREFIX.AILD_ADMIN}/configs/levels`, data);
-  return payload;
-}
-
-export async function deleteLevel(id: number): Promise<IApiResponse<void>> {
-  const { payload } = await http.delete<IApiResponse<void>>(`${API_PREFIX.AILD_ADMIN}/configs/levels/${id}`);
+export async function updateLevel(id: number, data: ILevelRequest): Promise<IApiResponse<ILevel>> {
+  const { payload } = await http.put<IApiResponse<ILevel>>(`${API_PREFIX.AILD_ADMIN}/configs/levels/${id}`, data);
   return payload;
 }
 
 export const ConfigApi = {
   getDomains,
-  createDomain,
-  deleteDomain,
+  updateDomain,
   getLevels,
-  createLevel,
-  deleteLevel,
+  updateLevel,
 };

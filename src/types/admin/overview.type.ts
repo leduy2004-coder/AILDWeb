@@ -14,6 +14,8 @@ export interface IDomainStudentScore {
   submittedAt: string;
   /** Questions of this domain answered per level 1-3: the same score can come from easy or harder questions */
   levels: ILevelResult[];
+  /** Competency level reached in this domain, 0 (Understand not reached) to 3 */
+  reachedLevel?: number;
 }
 
 export interface IDomainQuestionStat {

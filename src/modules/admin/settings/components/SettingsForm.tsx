@@ -1,19 +1,20 @@
 import React, { useEffect } from 'react';
 import { Box, Button, Grid, TextField, Typography, Paper, Divider, FormControlLabel, Switch } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { IconDeviceFloppy } from '@tabler/icons-react';
+import { IconDeviceFloppy, IconHistory } from '@tabler/icons-react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { getSettingsSchema, SettingsFormValues } from '../schema/settings.schema';
-import { SETTING_KEYS } from '../constants/settings.constant';
+import { MAX_MAX_VIOLATIONS, MAX_QUESTION_COUNT, MIN_MAX_VIOLATIONS, MIN_QUESTION_COUNT, SETTING_KEYS } from '../constants/settings.constant';
 
 interface SettingsFormProps {
   initialValues: SettingsFormValues;
   isSaving: boolean;
   onSave: (values: SettingsFormValues) => void;
+  onShowHistory: () => void;
 }
 
-export default function SettingsForm({ initialValues, isSaving, onSave }: SettingsFormProps) {
+export default function SettingsForm({ initialValues, isSaving, onSave, onShowHistory }: SettingsFormProps) {
   const { t } = useTranslation();
   const schema = getSettingsSchema(t);
 
@@ -42,16 +43,28 @@ export default function SettingsForm({ initialValues, isSaving, onSave }: Settin
             {t('admin_settings.subtitle', 'Quản lý các cấu hình cốt lõi của hệ thống, bao gồm đánh giá AI và trọng số điểm.')}
           </Typography>
         </Box>
-        <Button
-          type="submit"
-          variant="contained"
-          color="primary"
-          size="large"
-          startIcon={<IconDeviceFloppy size={20} />}
-          disabled={isSaving}
-        >
-          {isSaving ? t('admin_settings.saving', 'Đang lưu...') : t('admin_settings.save', 'Lưu cài đặt')}
-        </Button>
+        <Box display="flex" gap={1.5} flexShrink={0}>
+          <Button
+            type="button"
+            variant="outlined"
+            color="primary"
+            size="large"
+            startIcon={<IconHistory size={20} />}
+            onClick={onShowHistory}
+          >
+            {t('admin_settings.versions.viewHistory', 'Xem lịch sử')}
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            color="primary"
+            size="large"
+            startIcon={<IconDeviceFloppy size={20} />}
+            disabled={isSaving}
+          >
+            {isSaving ? t('admin_settings.saving', 'Đang lưu...') : t('admin_settings.save', 'Lưu cài đặt')}
+          </Button>
+        </Box>
       </Box>
 
       {/* Test Config Group */}
@@ -73,7 +86,9 @@ export default function SettingsForm({ initialValues, isSaving, onSave }: Settin
                     fullWidth
                     label={t('admin_settings.fields.question_count.label', 'Tổng số câu hỏi')}
                     error={!!errors[SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]}
-                    helperText={errors[SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]?.message}
+                    helperText={errors[SETTING_KEYS.ASSESSMENT_QUESTION_COUNT]?.message
+                      ?? t('admin_settings.fields.question_count.hint', 'Tối thiểu 24 câu để mỗi miền có ít nhất 6 câu, đủ đánh giá đến mức Sáng tạo.')}
+                    inputProps={{ min: MIN_QUESTION_COUNT, max: MAX_QUESTION_COUNT }}
                     type="number" InputLabelProps={{ sx: { fontSize: '1.05rem', fontWeight: 600, '& .MuiFormLabel-asterisk': { color: 'error.main' } } }}
                   />
                 )}
@@ -90,6 +105,24 @@ export default function SettingsForm({ initialValues, isSaving, onSave }: Settin
                     label={t('admin_settings.fields.duration_minutes.label', 'Thời gian làm bài (Phút)')}
                     error={!!errors[SETTING_KEYS.ASSESSMENT_DURATION_MINUTES]}
                     helperText={errors[SETTING_KEYS.ASSESSMENT_DURATION_MINUTES]?.message}
+                    type="number" InputLabelProps={{ sx: { fontSize: '1.05rem', fontWeight: 600, '& .MuiFormLabel-asterisk': { color: 'error.main' } } }}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Controller
+                name={SETTING_KEYS.ASSESSMENT_MAX_VIOLATIONS}
+                control={control}
+                render={({ field }) => (
+                  <TextField required
+                    {...field}
+                    fullWidth
+                    label={t('admin_settings.fields.max_violations.label', 'Số lần vi phạm tối đa')}
+                    error={!!errors[SETTING_KEYS.ASSESSMENT_MAX_VIOLATIONS]}
+                    helperText={errors[SETTING_KEYS.ASSESSMENT_MAX_VIOLATIONS]?.message
+                      ?? t('admin_settings.fields.max_violations.hint', 'Đạt số lần này thì bài thi bị nộp tự động. Chỉ áp dụng cho bài thi bắt đầu sau khi lưu.')}
+                    inputProps={{ min: MIN_MAX_VIOLATIONS, max: MAX_MAX_VIOLATIONS }}
                     type="number" InputLabelProps={{ sx: { fontSize: '1.05rem', fontWeight: 600, '& .MuiFormLabel-asterisk': { color: 'error.main' } } }}
                   />
                 )}

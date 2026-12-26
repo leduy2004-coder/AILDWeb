@@ -11,16 +11,18 @@ import {
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { IDomain } from '@/types/admin/config.type';
 import { DomainFormValues, getDomainSchema } from '../../schema/config.schema';
 
 interface DomainModalProps {
-  open: boolean;
+  /** The domain being edited; null closes the dialog. */
+  domain: IDomain | null;
   onClose: () => void;
   onSubmit: (data: DomainFormValues) => void;
   isLoading?: boolean;
 }
 
-const DomainModal: React.FC<DomainModalProps> = ({ open, onClose, onSubmit, isLoading }) => {
+const DomainModal: React.FC<DomainModalProps> = ({ domain, onClose, onSubmit, isLoading }) => {
   const { t } = useTranslation('translation', { keyPrefix: 'admin_configs' });
 
   const {
@@ -31,38 +33,24 @@ const DomainModal: React.FC<DomainModalProps> = ({ open, onClose, onSubmit, isLo
   } = useForm<DomainFormValues>({
     resolver: zodResolver(getDomainSchema(t)) as any,
     defaultValues: {
-      code: '',
       name: '',
       description: '',
-      displayOrder: 1,
     },
   });
 
   React.useEffect(() => {
-    if (open) {
-      reset();
+    if (domain) {
+      reset({ name: domain.name, description: domain.description ?? '' });
     }
-  }, [open, reset]);
+  }, [domain, reset]);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{t('modal.addDomain')}</DialogTitle>
+    <Dialog open={!!domain} onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>{t('modal.editDomain')}</DialogTitle>
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent dividers>
           <Stack spacing={3}>
-            <Controller
-              name="code"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label={t('domains.code')}
-                  fullWidth
-                  error={!!errors.code}
-                  helperText={errors.code?.message}
-                />
-              )}
-            />
+            <TextField label={t('domains.code')} value={domain?.code ?? ''} fullWidth disabled />
             <Controller
               name="name"
               control={control}
@@ -88,20 +76,6 @@ const DomainModal: React.FC<DomainModalProps> = ({ open, onClose, onSubmit, isLo
                   rows={3}
                   error={!!errors.description}
                   helperText={errors.description?.message}
-                />
-              )}
-            />
-            <Controller
-              name="displayOrder"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type="number"
-                  label={t('domains.displayOrder')}
-                  fullWidth
-                  error={!!errors.displayOrder}
-                  helperText={errors.displayOrder?.message}
                 />
               )}
             />

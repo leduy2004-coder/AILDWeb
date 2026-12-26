@@ -9,6 +9,8 @@ export interface IAdminAssessmentListDto {
   finalScore: number | null;
   violationCount: number;
   maxViolations: number;
+  /** Settings version the assessment was taken with; null for one that never got one. */
+  settingVersion: number | null;
 }
 
 export interface IQuestionOptionDto {

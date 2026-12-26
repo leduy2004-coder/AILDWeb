@@ -68,6 +68,7 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
       label: domainLabelsMap[code] || code,
       chartLabel: domainChartLabelsMap[code] || code,
       value: isEvaluated ? scoreVal : 0,
+      achievedLevel: isEvaluated && found ? found.achievedLevel ?? null : null,
     };
   });
 
@@ -312,18 +313,35 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                             </Typography>
                           </Box>
                         </Box>
-                        <Chip
-                          label={`${item.value}%`}
-                          size="small"
-                          sx={{
-                            fontWeight: 700,
-                            fontSize: '12px',
-                            height: '24px',
-                            backgroundColor: '#1E3A8A',
-                            color: '#FFF',
-                            flexShrink: 0,
-                          }}
-                        />
+                        <Box display="flex" flexDirection="column" alignItems="flex-end" gap={0.5} flexShrink={0}>
+                          <Chip
+                            label={`${item.value}%`}
+                            size="small"
+                            sx={{
+                              fontWeight: 700,
+                              fontSize: '12px',
+                              height: '24px',
+                              backgroundColor: '#1E3A8A',
+                              color: '#FFF',
+                            }}
+                          />
+                          {item.achievedLevel != null && (
+                            <Tooltip title={t('competencyLevel.hint')} arrow>
+                              <Typography
+                                variant="caption"
+                                fontWeight={700}
+                                sx={{
+                                  fontSize: '10px',
+                                  lineHeight: 1.2,
+                                  textAlign: 'right',
+                                  color: item.achievedLevel === 0 ? '#B91C1C' : theme.textPrimary,
+                                }}
+                              >
+                                {t(`competencyLevel.${item.achievedLevel}`)}
+                              </Typography>
+                            </Tooltip>
+                          )}
+                        </Box>
                       </Paper>
                     </Grid>
                   );
@@ -432,8 +450,11 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                         my="auto"
                       >
                         {defaultLevels.map((levelCode, lvlIdx) => {
+                          // Match the level by its order (1-3): level codes differ between databases (L1 / UNDERSTAND)
                           const nodeData = skillNodes.find(
-                            (n) => n.domainCode === domainCode && n.levelCode === levelCode
+                            (n) =>
+                              n.domainCode === domainCode &&
+                              (Number(n.levelId) === lvlIdx + 1 || n.levelCode === levelCode)
                           );
                           const status = nodeData?.status || (lvlIdx === 0 ? 'UNLOCKED' : 'LOCKED');
                           const needsReview = nodeData?.needsReview || false;
@@ -442,6 +463,13 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                           const isCompleted = status === 'COMPLETED';
                           const isUnlocked = status === 'UNLOCKED';
                           const isLocked = status === 'LOCKED';
+                          // Result of the node, apart from whether its level is open: answered and below 50%
+                          // is "not passed", never asked is "no evidence yet" (not the same as failing)
+                          const evidence =
+                            nodeData?.evidenceStatus ||
+                            (isCompleted ? 'PASSED' : nodeData?.recentAccuracy != null ? 'NOT_PASSED' : 'NO_EVIDENCE');
+                          const isNotPassed = evidence === 'NOT_PASSED';
+                          const accuracyPercent = Math.round(Number(nodeData?.recentAccuracy ?? 0) * 100);
 
                           return (
                             <React.Fragment key={levelCode}>
@@ -468,14 +496,18 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                     border: '2px solid',
                                     borderColor: needsReview
                                       ? '#F59E0B'
-                                      : isCompleted
+                                      : isNotPassed
+                                        ? '#F87171'
+                                        : isCompleted
                                         ? '#10B981'
                                         : isUnlocked
                                           ? '#3B82F6'
                                           : '#E2E8F0',
                                     backgroundColor: needsReview
                                       ? '#FFFBEB'
-                                      : isCompleted
+                                      : isNotPassed
+                                        ? '#FEF2F2'
+                                        : isCompleted
                                         ? '#ECFDF5'
                                         : isUnlocked
                                           ? '#EFF6FF'
@@ -552,27 +584,44 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
                                   </Typography>
 
                                   {!needsReview && (
-                                    <Chip
-                                      label={
-                                        isCompleted
-                                          ? t('home.skillTree.status.COMPLETED', 'Đã đạt')
-                                          : isUnlocked
-                                            ? t('home.skillTree.status.UNLOCKED', 'Sẵn sàng')
-                                            : t('home.skillTree.status.LOCKED', 'Khóa')
+                                    <Tooltip
+                                      arrow
+                                      title={
+                                        evidence === 'NOT_PASSED'
+                                          ? t('home.skillTree.notPassedTooltip', {
+                                              percent: accuracyPercent,
+                                              defaultValue: `Tỷ lệ đúng gần nhất: ${accuracyPercent}% (cần từ 50%)`,
+                                            })
+                                          : evidence === 'NO_EVIDENCE'
+                                            ? t(
+                                                'home.skillTree.noEvidenceTooltip',
+                                                'Chưa có câu hỏi nào của ô này trong các bài đã làm, chưa thể kết luận đạt hay chưa đạt.'
+                                              )
+                                            : ''
                                       }
-                                      size="small"
-                                      sx={{
-                                        height: '18px',
-                                        fontSize: '9px',
-                                        fontWeight: 700,
-                                        backgroundColor: isCompleted
-                                          ? '#10B981'
-                                          : isUnlocked
-                                            ? '#3B82F6'
-                                            : '#CBD5E1',
-                                        color: isCompleted || isUnlocked ? '#FFFFFF' : '#475569',
-                                      }}
-                                    />
+                                    >
+                                      <Chip
+                                        label={
+                                          evidence === 'PASSED'
+                                            ? t('home.skillTree.status.PASSED', 'Đạt')
+                                            : evidence === 'NOT_PASSED'
+                                              ? `${t('home.skillTree.status.NOT_PASSED', 'Chưa đạt')} · ${accuracyPercent}%`
+                                              : t('home.skillTree.status.NO_EVIDENCE', 'Chưa đủ minh chứng')
+                                        }
+                                        size="small"
+                                        sx={{
+                                          height: 'auto',
+                                          minHeight: '18px',
+                                          fontSize: '9px',
+                                          fontWeight: 700,
+                                          '& .MuiChip-label': { whiteSpace: 'normal', textAlign: 'center', py: '2px' },
+                                          backgroundColor:
+                                            evidence === 'PASSED' ? '#10B981' : evidence === 'NOT_PASSED' ? '#EF4444' : '#F1F5F9',
+                                          color: evidence === 'NO_EVIDENCE' ? '#475569' : '#FFFFFF',
+                                          border: evidence === 'NO_EVIDENCE' ? '1px dashed #94A3B8' : 'none',
+                                        }}
+                                      />
+                                    </Tooltip>
                                   )}
 
                                   {needsReview && (
@@ -639,11 +688,36 @@ export const HomeProgress: React.FC<HomeProgressProps> = ({
 
               <Chip
                 icon={<IconCheck size={13} color="#FFFFFF" />}
-                label={t('home.skillTree.legend.completed', 'Đã đạt')}
+                label={t('home.skillTree.legend.passed', 'Đạt (đúng từ 50%)')}
                 size="small"
                 sx={{
                   backgroundColor: '#10B981',
                   color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '11px',
+                  height: '24px',
+                }}
+              />
+
+              <Chip
+                label={t('home.skillTree.legend.notPassed', 'Chưa đạt (đã làm, dưới 50%)')}
+                size="small"
+                sx={{
+                  backgroundColor: '#EF4444',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '11px',
+                  height: '24px',
+                }}
+              />
+
+              <Chip
+                label={t('home.skillTree.legend.noEvidence', 'Chưa đủ minh chứng (chưa được hỏi)')}
+                size="small"
+                sx={{
+                  backgroundColor: '#F1F5F9',
+                  color: '#475569',
+                  border: '1px dashed #94A3B8',
                   fontWeight: 700,
                   fontSize: '11px',
                   height: '24px',

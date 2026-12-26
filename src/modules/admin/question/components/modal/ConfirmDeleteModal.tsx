@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useDeleteQuestion } from '@/apis/question/hook';
 import { toast } from 'react-toastify';
+import { getQuestionErrorKey } from '@/modules/admin/question/constant/question.constant';
 
 interface Props {
   open: boolean;
@@ -31,8 +32,8 @@ export default function ConfirmDeleteModal({ open, onClose, questionId }: Props)
         toast.success(t('confirmDelete.success'));
         onClose();
       },
-      onError: () => {
-        toast.error(t('confirmDelete.error'));
+      onError: (error) => {
+        toast.error(t(getQuestionErrorKey(error, 'confirmDelete.error')));
       },
     });
   };

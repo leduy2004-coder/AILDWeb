@@ -14,7 +14,8 @@ export interface IAssessmentStartResponse {
   durationMinutes: number;
   chatMaxTurns: number;
   startedAt: string;
-  status: 'IN_PROGRESS' | 'INTERVIEWING' | 'COMPLETED';
+  // PENDING_REVIEW: answers are saved but the AI could not grade the interview; an admin re-grades it
+  status: 'IN_PROGRESS' | 'INTERVIEWING' | 'COMPLETED' | 'PENDING_REVIEW';
   remainingSeconds: number;
   violationCount: number;
   maxViolations: number;
@@ -52,6 +53,8 @@ export interface IDomainScoreDto {
   domainCode: string;
   domainName: string;
   score: number;
+  /** Competency level reached in this domain: 0 (Understand not reached) to 3 */
+  achievedLevel?: number;
   achievedLevelCode?: string;
 }
 
@@ -71,6 +74,8 @@ export interface IChatRequest {
 export interface IChatResponse {
   reply: string;
   isFinished: boolean;
+  // Status after this turn: INTERVIEWING, COMPLETED or PENDING_REVIEW
+  status?: string;
   finalScore?: number;
   interviewScore?: number;
 }

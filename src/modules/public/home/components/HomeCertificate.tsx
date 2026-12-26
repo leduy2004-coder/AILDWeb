@@ -38,7 +38,7 @@ const HomeCertificate = ({ isEvaluated }: HomeCertificateProps) => {
   const triggerDownload = (url: string) => {
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'AILD_Certificate.pdf';
+    link.download = 'AILD_Phieu_ket_qua_danh_gia.pdf';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -89,6 +89,7 @@ export default function DomainDetailModal({ domainId, onClose }: Props) {
                     <TableRow>
                       <TableCell>{t('table.student')}</TableCell>
                       <TableCell align="right">{t('domainDetail.domainScore')}</TableCell>
+                      <TableCell>{t('domainDetail.reachedLevel')}</TableCell>
                       <TableCell>{t('domainDetail.byLevel')}</TableCell>
                       <TableCell>{t('table.date')}</TableCell>
                       <TableCell align="right" />
@@ -103,6 +104,16 @@ export default function DomainDetailModal({ domainId, onClose }: Props) {
                         </TableCell>
                         <TableCell align="right">
                           <Chip size="small" label={`${Math.round(Number(s.score))}%`} color={scoreColor(Number(s.score))} />
+                        </TableCell>
+                        <TableCell>
+                          {s.reachedLevel != null && (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              color={s.reachedLevel === 0 ? 'error' : 'primary'}
+                              label={s.reachedLevel === 0 ? t('level.notReached') : t(`level.name.${s.reachedLevel}`)}
+                            />
+                          )}
                         </TableCell>
                         <TableCell>
                           <Box display="flex" gap={0.5} flexWrap="wrap" alignItems="center">

@@ -26,6 +26,9 @@ import {
   IAssessmentConfigResponse,
 } from '@/apis/assessment/assessment.api';
 
+// The submission is over: graded, or waiting for an admin to re-grade the interview
+const isFinishedStatus = (status?: string) => status === 'COMPLETED' || status === 'PENDING_REVIEW';
+
 export default function AssessmentPageClient() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -51,7 +54,8 @@ export default function AssessmentPageClient() {
   const [config, setConfig] = useState<IAssessmentConfigResponse | null>(null);
   const [isStarting, setIsStarting] = useState(false);
 
-  const isCompleted = summaryData?.status === 'COMPLETED';
+  // PENDING_REVIEW is also a finished submission (only the interview grade is waiting for an admin)
+  const isCompleted = isFinishedStatus(summaryData?.status);
 
   useEffect(() => {
     // Prevent double execution in React Strict Mode
@@ -141,17 +145,20 @@ export default function AssessmentPageClient() {
     }
   };
 
-  const handleChatFinish = async (finalScore?: number, interviewScore?: number) => {
-    // If we need to refetch summary from server, we can do it here. 
-    // Or just trust that backend status is COMPLETED now and refetch the detail.
-    // However, we already have summaryData, we can just update its status and scores
+  const handleChatFinish = async (finalScore?: number, interviewScore?: number, status?: string) => {
+    // The chat response carries the final status: COMPLETED, or PENDING_REVIEW when the AI could not grade
+    const finalStatus = status === 'PENDING_REVIEW' ? 'PENDING_REVIEW' : 'COMPLETED';
     setSummaryData(prev => prev ? {
       ...prev,
-      status: 'COMPLETED',
-      finalScore: finalScore,
-      interviewScore: interviewScore,
+      status: finalStatus,
+      finalScore: finalScore ?? undefined,
+      interviewScore: interviewScore ?? undefined,
     } : null);
-    toast.success(t('assessment.chatFinishSuccess', 'Tuyệt vời, bạn đã hoàn thành phần phỏng vấn!'));
+    if (finalStatus === 'PENDING_REVIEW') {
+      toast.info(t('assessment.pendingReviewToast', 'Bài làm đã được lưu. Phần phỏng vấn đang chờ chấm lại.'));
+    } else {
+      toast.success(t('assessment.chatFinishSuccess', 'Tuyệt vời, bạn đã hoàn thành phần phỏng vấn!'));
+    }
   };
 
   const handleForceSubmit = (id: number | null = assessmentId) => {
@@ -189,7 +196,7 @@ export default function AssessmentPageClient() {
       setViolationCount(result.violationCount);
       setMaxViolations(result.maxViolations);
 
-      if (result.status === 'COMPLETED' && result.summary) {
+      if (isFinishedStatus(result.status) && result.summary) {
         timeUpHandledRef.current = true;
         setViolationWarning(null);
         setSummaryData(result.summary);
@@ -233,7 +240,7 @@ export default function AssessmentPageClient() {
         setIsStarted(true);
 
         const reachedLimit = result.violationCount >= result.maxViolations;
-        if (result.status === 'COMPLETED') {
+        if (isFinishedStatus(result.status)) {
           // Resumed after the deadline or with the last violation: show the result directly
           timeUpHandledRef.current = true;
           if (result.summary) setSummaryData(result.summary);

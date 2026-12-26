@@ -183,7 +183,7 @@ LLM có xu hướng hội tụ về vài kịch bản điển hình khi được
 
 ```
 1. Gọi AI sinh câu hỏi nháp cho ô (domain × level)
-2. Tính độ tương đồng (similarity, TF-IDF/Jaccard) với các câu đã có trong cùng ô
+2. Tính độ tương đồng với các câu chưa xóa trong cùng ô: Jaccard theo từ (≥ 0,8) hoặc cosine trên embedding (≥ 0,85, cấu hình app.question.duplicate-cosine-threshold)
 3. Nếu similarity < ngưỡng (vd 0.8) → OK, lưu Draft, dừng
 4. Nếu similarity >= ngưỡng → gọi lại AI với lĩnh vực áp dụng khác + đưa câu vừa
    trùng vào prompt để AI đổi góc độ

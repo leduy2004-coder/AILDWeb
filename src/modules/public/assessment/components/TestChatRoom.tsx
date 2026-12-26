@@ -10,7 +10,7 @@ import logoTutor from '@/assests/images/logo.png';
 interface TestChatRoomProps {
   assessmentId: number;
   chatMaxTurns: number;
-  onFinish: (finalScore?: number, interviewScore?: number) => void;
+  onFinish: (finalScore?: number, interviewScore?: number, status?: string) => void;
 }
 
 interface Message {
@@ -90,7 +90,7 @@ export const TestChatRoom: React.FC<TestChatRoomProps> = ({ assessmentId, chatMa
           if (res.result) {
             // Last answer: skip the AI closing message and go straight to the result screen
             if (res.result.isFinished) {
-              onFinish(res.result.finalScore, res.result.interviewScore);
+              onFinish(res.result.finalScore, res.result.interviewScore, res.result.status);
               return;
             }
 

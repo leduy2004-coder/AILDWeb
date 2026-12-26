@@ -56,6 +56,8 @@ export default function SubmissionTable({
         return 'info';
       case 'REVIEWED':
         return 'secondary';
+      case 'PENDING_REVIEW':
+        return 'error';
       case 'COMPLETED':
         return 'success';
       default:

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import {
+  Alert,
   Drawer,
   Box,
   Typography,
@@ -27,14 +28,17 @@ import { useTranslation } from 'react-i18next';
 import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuestion, useCreateQuestion, useUpdateQuestion, usePredictDifficulty } from '@/apis/question/hook';
+import { useQuestion, useCreateQuestion, useUpdateQuestion, usePredictDifficulty, useCheckDuplicate } from '@/apis/question/hook';
 import { toast } from 'react-toastify';
-import { getQuestionSchema, QuestionFormValues } from '../../schema/question.schema';
+import { getQuestionErrorKey } from '@/modules/admin/question/constant/question.constant';
+import { emptyOptions, getQuestionSchema, QuestionFormValues } from '../../schema/question.schema';
 import AIGenerateDialog from '../modal/AIGenerateDialog';
 import ConfirmCloseDialog from '../modal/ConfirmCloseDialog';
+import DuplicateWarningDialog from '../modal/DuplicateWarningDialog';
 import ExpandFieldModal from '../modal/ExpandFieldModal';
 import SourcePassagesPanel from '../ai/SourcePassagesPanel';
 import { ISourcePassage } from '@/types/admin/source-document.type';
+import { IQuestionRequest, ISimilarQuestion } from '@/types/admin/question.type';
 
 interface Props {
   open: boolean;
@@ -69,15 +73,12 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
       levelId: 1,
       type: 'MULTIPLE_CHOICE',
       status: 'DRAFT',
-      options: [
-        { content: '', isCorrect: false, displayOrder: 1 },
-        { content: '', isCorrect: false, displayOrder: 2 },
-      ],
+      options: emptyOptions(),
       correctOptionIndex: 0,
     }
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields } = useFieldArray({
     control,
     name: 'options'
   });
@@ -88,6 +89,13 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
   const createMutation = useCreateQuestion();
   const updateMutation = useUpdateQuestion();
   const predictMutation = usePredictDifficulty();
+  const checkDuplicateMutation = useCheckDuplicate();
+  // Answered in an assessment: everything but the status is read-only
+  const isLocked = isEdit && !!detailData?.result?.hasAnswers;
+  // A question that left draft never goes back to it
+  const canBeDraft = !isEdit || !detailData?.result || detailData.result.status === 'DRAFT';
+  // New question held back because similar ones exist, until the admin decides
+  const [duplicateWarning, setDuplicateWarning] = React.useState<{ payload: IQuestionRequest; similar: ISimilarQuestion[] } | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -103,6 +111,10 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
             displayOrder: opt.displayOrder !== null && opt.displayOrder !== undefined ? Number(opt.displayOrder) : idx + 1,
           };
         }) || [];
+        // Older drafts may have fewer options; a locked question must be sent back unchanged
+        if (!q.hasAnswers) {
+          mappedOptions.push(...emptyOptions().slice(mappedOptions.length).map(o => ({ id: undefined, ...o })));
+        }
 
         reset({
           content: q.content,
@@ -122,10 +134,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
           levelId: 1,
           type: 'MULTIPLE_CHOICE',
           status: 'DRAFT',
-          options: [
-            { content: '', isCorrect: false, displayOrder: 1 },
-            { content: '', isCorrect: false, displayOrder: 2 },
-          ],
+          options: emptyOptions(),
           correctOptionIndex: 0,
           difficultyIndex: undefined,
         });
@@ -149,10 +158,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
           isCorrect: isCorrect,
           displayOrder: opt.displayOrder !== undefined && opt.displayOrder !== null ? Number(opt.displayOrder) : idx + 1,
         };
-      }) || [
-        { content: '', isCorrect: false, displayOrder: 1 },
-        { content: '', isCorrect: false, displayOrder: 2 },
-      ];
+      }) || emptyOptions();
 
       const currentValues = getValues();
       reset({
@@ -171,6 +177,16 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
     }
   }, [aiGeneratedData, open, reset, onClearAIData]);
 
+  const saveNewQuestion = (payload: IQuestionRequest) => {
+    createMutation.mutate(payload, {
+      onSuccess: () => {
+        toast.success(t('form.successAdd'));
+        onClose();
+      },
+      onError: () => toast.error(t('form.error'))
+    });
+  };
+
   const onSubmit = (data: QuestionFormValues) => {
     const payload = {
       ...data,
@@ -188,15 +204,27 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
           toast.success(t('form.successEdit'));
           onClose();
         },
-        onError: () => toast.error(t('form.error'))
+        onError: (error) => toast.error(t(getQuestionErrorKey(error, 'form.error')))
       });
     } else {
-      createMutation.mutate(payload as any, {
-        onSuccess: () => {
-          toast.success(t('form.successAdd'));
-          onClose();
+      const newQuestion = payload as IQuestionRequest;
+      if (!newQuestion.content?.trim()) {
+        saveNewQuestion(newQuestion);
+        return;
+      }
+      checkDuplicateMutation.mutate(newQuestion, {
+        onSuccess: (res) => {
+          if (res.result?.duplicate) {
+            setDuplicateWarning({ payload: newQuestion, similar: res.result.similarQuestions });
+          } else {
+            saveNewQuestion(newQuestion);
+          }
         },
-        onError: () => toast.error(t('form.error'))
+        // The check only warns, so a failed check must not block saving
+        onError: () => {
+          toast.warning(t('form.duplicate.checkFailed'));
+          saveNewQuestion(newQuestion);
+        }
       });
     }
   };
@@ -247,7 +275,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
     }
   };
 
-  const isSaving = createMutation.isPending || updateMutation.isPending;
+  const isSaving = createMutation.isPending || updateMutation.isPending || checkDuplicateMutation.isPending;
 
   return (
     <Drawer 
@@ -291,6 +319,8 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
             </Box>
           ) : (
             <Stack spacing={3}>
+              {isLocked && <Alert severity="info">{t('form.lockedHint')}</Alert>}
+
               {/* Domain */}
               <Box>
                 <Typography variant="subtitle2" fontWeight={600} mb={1}>{t('form.domain')}</Typography>
@@ -298,7 +328,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                   name="domainId"
                   control={control}
                   render={({ field }) => (
-                    <FormControl fullWidth error={!!errors.domainId}>
+                    <FormControl fullWidth error={!!errors.domainId} disabled={isLocked}>
                       <Select {...field}>
                         <MenuItem value={1}>{tDomain('1')}</MenuItem>
                         <MenuItem value={2}>{tDomain('2')}</MenuItem>
@@ -322,6 +352,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                       color="primary"
                       value={field.value}
                       exclusive
+                      disabled={isLocked}
                       onChange={(_, newVal) => { if (newVal !== null) field.onChange(newVal) }}
                       fullWidth
                     >
@@ -337,7 +368,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
               <Box>
                 <Box display="flex" alignItems="center" gap={1} mb={1}>
                   <Typography variant="subtitle2" fontWeight={600}>{t('form.content')}</Typography>
-                  <IconButton size="small" onClick={() => setExpandModalField('content')}>
+                  <IconButton size="small" disabled={isLocked} onClick={() => setExpandModalField('content')}>
                     <Icon icon="solar:maximize-square-line-duotone" width={18} />
                   </IconButton>
                 </Box>
@@ -350,6 +381,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                       fullWidth
                       multiline
                       rows={4}
+                      disabled={isLocked}
                       placeholder={t('form.contentPlaceholder')}
                       error={!!errors.content}
                       helperText={errors.content?.message}
@@ -380,7 +412,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                     variant="contained" 
                     size="small" 
                     onClick={handlePredictDifficulty}
-                    disabled={predictMutation.isPending}
+                    disabled={isLocked || predictMutation.isPending}
                     sx={{ 
                       borderRadius: 8, 
                       textTransform: 'none', 
@@ -400,6 +432,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                       {...field}
                       fullWidth
                       type="number"
+                      disabled={isLocked}
                       placeholder="0.00 - 1.00"
                       inputProps={{ step: 0.01 }}
                       value={field.value ?? ''}
@@ -425,6 +458,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                     <Box key={item.id} display="flex" alignItems="center" gap={1}>
                       <Radio
                         checked={watchCorrectIndex === index}
+                        disabled={isLocked}
                         onChange={() => setValue('correctOptionIndex', index, { shouldValidate: true })}
                       />
                       <Controller
@@ -436,29 +470,19 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                             fullWidth
                             multiline
                             size="small"
+                            disabled={isLocked}
                             placeholder={t('form.optionPlaceholder')}
                             error={!!error}
                             helperText={error?.message}
                           />
                         )}
                       />
-                      <IconButton color="error" onClick={() => remove(index)} disabled={fields.length <= 2}>
-                        <Icon icon="solar:trash-bin-trash-bold" />
-                      </IconButton>
                     </Box>
                   ))}
                   {errors.options?.root?.message && <FormHelperText error>{errors.options.root.message}</FormHelperText>}
                   {/* Fallback in case RHF puts it directly on options */}
                   {errors.options?.message && <FormHelperText error>{errors.options.message}</FormHelperText>}
                   {errors.correctOptionIndex && <FormHelperText error>{errors.correctOptionIndex.message}</FormHelperText>}
-                  
-                  <Button
-                    startIcon={<Icon icon="solar:add-circle-linear" />}
-                    onClick={() => append({ content: '', isCorrect: false, displayOrder: fields.length + 1 })}
-                    sx={{ alignSelf: 'flex-start' }}
-                  >
-                    {t('form.addOption')}
-                  </Button>
                 </Stack>
               </Box>
 
@@ -471,7 +495,7 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
                   render={({ field }) => (
                     <FormControl fullWidth>
                       <Select {...field}>
-                        <MenuItem value="DRAFT">{t('status.DRAFT')}</MenuItem>
+                        <MenuItem value="DRAFT" disabled={!canBeDraft}>{t('status.DRAFT')}</MenuItem>
                         <MenuItem value="PUBLISHED">{t('status.PUBLISHED')}</MenuItem>
                         <MenuItem value="REJECTED">{t('status.REJECTED')}</MenuItem>
                       </Select>
@@ -509,6 +533,15 @@ export default function QuestionFormModal({ open, onClose, questionId, onAIGener
           setConfirmCloseOpen(false);
           onClose();
         }} 
+      />
+
+      <DuplicateWarningDialog
+        similar={duplicateWarning?.similar ?? null}
+        onClose={() => setDuplicateWarning(null)}
+        onConfirm={() => {
+          if (duplicateWarning) saveNewQuestion(duplicateWarning.payload);
+          setDuplicateWarning(null);
+        }}
       />
 
       {expandModalField && (

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Button,
   IconButton,
   Paper,
   Table,
@@ -12,54 +11,42 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { Add, Delete } from '@mui/icons-material';
+import { Edit } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useGetDomains, useCreateDomain, useDeleteDomain } from '@/apis/config/hook';
+import { useGetDomains, useUpdateDomain } from '@/apis/config/hook';
+import { IDomain } from '@/types/admin/config.type';
 import DomainModal from '../modal/DomainModal';
 import { DomainFormValues } from '../../schema/config.schema';
-import ConfirmDeleteModal from '../modal/ConfirmDeleteModal';
 import { toast } from 'react-toastify';
 
 const DomainTable = () => {
   const { t } = useTranslation('translation', { keyPrefix: 'admin_configs' });
-  const [openModal, setOpenModal] = useState(false);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [editing, setEditing] = useState<IDomain | null>(null);
 
   const { data: domainsRes, isLoading } = useGetDomains();
-  const createDomain = useCreateDomain();
+  const updateDomain = useUpdateDomain();
 
   const domains = domainsRes?.result || [];
 
-  const handleAdd = (data: DomainFormValues) => {
-    createDomain.mutate(data, {
-      onSuccess: () => {
-        toast.success(t('toast.addSuccess'));
-        setOpenModal(false);
-      },
-      onError: () => {
-        toast.error(t('toast.error'));
-      },
-    });
-  };
-
-  const handleDeleteClick = (id: number) => {
-    setDeleteId(id);
-    setIsDeleteOpen(true);
+  const handleUpdate = (data: DomainFormValues) => {
+    if (!editing) return;
+    updateDomain.mutate(
+      { id: editing.id, data },
+      {
+        onSuccess: () => {
+          toast.success(t('toast.updateSuccess'));
+          setEditing(null);
+        },
+        onError: () => {
+          toast.error(t('toast.error'));
+        },
+      }
+    );
   };
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h6">{t('tabs.domains')}</Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => setOpenModal(true)}
-        >
-          {t('domains.add')}
-        </Button>
-      </Box>
+      <Typography variant="h6" mb={2}>{t('tabs.domains')}</Typography>
 
       <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1 }}>
         <Table>
@@ -89,11 +76,8 @@ const DomainTable = () => {
                   <TableCell>{row.description}</TableCell>
                   <TableCell>{row.displayOrder}</TableCell>
                   <TableCell align="right">
-                    <IconButton
-                      color="error"
-                      onClick={() => handleDeleteClick(row.id)}
-                    >
-                      <Delete />
+                    <IconButton color="primary" aria-label={t('domains.edit')} onClick={() => setEditing(row)}>
+                      <Edit />
                     </IconButton>
                   </TableCell>
                 </TableRow>
@@ -104,17 +88,10 @@ const DomainTable = () => {
       </TableContainer>
 
       <DomainModal
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        onSubmit={handleAdd}
-        isLoading={createDomain.isPending}
-      />
-
-      <ConfirmDeleteModal
-        open={isDeleteOpen}
-        onClose={() => setIsDeleteOpen(false)}
-        deleteId={deleteId}
-        type="domain"
+        domain={editing}
+        onClose={() => setEditing(null)}
+        onSubmit={handleUpdate}
+        isLoading={updateDomain.isPending}
       />
     </Box>
   );

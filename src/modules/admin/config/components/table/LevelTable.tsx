@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Button,
   IconButton,
   Paper,
   Table,
@@ -12,54 +11,42 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { Add, Delete } from '@mui/icons-material';
+import { Edit } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useGetLevels, useCreateLevel } from '@/apis/config/hook';
+import { useGetLevels, useUpdateLevel } from '@/apis/config/hook';
+import { ILevel } from '@/types/admin/config.type';
 import LevelModal from '../modal/LevelModal';
-import ConfirmDeleteModal from '../modal/ConfirmDeleteModal';
 import { LevelFormValues } from '../../schema/config.schema';
 import { toast } from 'react-toastify';
 
 const LevelTable = () => {
   const { t } = useTranslation('translation', { keyPrefix: 'admin_configs' });
-  const [openModal, setOpenModal] = useState(false);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [editing, setEditing] = useState<ILevel | null>(null);
 
   const { data: levelsRes, isLoading } = useGetLevels();
-  const createLevel = useCreateLevel();
+  const updateLevel = useUpdateLevel();
 
   const levels = levelsRes?.result || [];
 
-  const handleAdd = (data: LevelFormValues) => {
-    createLevel.mutate(data, {
-      onSuccess: () => {
-        toast.success(t('toast.addSuccess'));
-        setOpenModal(false);
-      },
-      onError: () => {
-        toast.error(t('toast.error'));
-      },
-    });
-  };
-
-  const handleDeleteClick = (id: number) => {
-    setDeleteId(id);
-    setIsDeleteOpen(true);
+  const handleUpdate = (data: LevelFormValues) => {
+    if (!editing) return;
+    updateLevel.mutate(
+      { id: editing.id, data },
+      {
+        onSuccess: () => {
+          toast.success(t('toast.updateSuccess'));
+          setEditing(null);
+        },
+        onError: () => {
+          toast.error(t('toast.error'));
+        },
+      }
+    );
   };
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h6">{t('tabs.levels')}</Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => setOpenModal(true)}
-        >
-          {t('levels.add')}
-        </Button>
-      </Box>
+      <Typography variant="h6" mb={2}>{t('tabs.levels')}</Typography>
 
       <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1 }}>
         <Table>
@@ -87,11 +74,8 @@ const LevelTable = () => {
                   <TableCell>{row.name}</TableCell>
                   <TableCell>{row.displayOrder}</TableCell>
                   <TableCell align="right">
-                    <IconButton
-                      color="error"
-                      onClick={() => handleDeleteClick(row.id)}
-                    >
-                      <Delete />
+                    <IconButton color="primary" aria-label={t('levels.edit')} onClick={() => setEditing(row)}>
+                      <Edit />
                     </IconButton>
                   </TableCell>
                 </TableRow>
@@ -102,17 +86,10 @@ const LevelTable = () => {
       </TableContainer>
 
       <LevelModal
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        onSubmit={handleAdd}
-        isLoading={createLevel.isPending}
-      />
-
-      <ConfirmDeleteModal
-        open={isDeleteOpen}
-        onClose={() => setIsDeleteOpen(false)}
-        deleteId={deleteId}
-        type="level"
+        level={editing}
+        onClose={() => setEditing(null)}
+        onSubmit={handleUpdate}
+        isLoading={updateLevel.isPending}
       />
     </Box>
   );
